@@ -185,6 +185,13 @@ for p in PROJECTS:
     COUNT[p["sector"]] = COUNT.get(p["sector"], 0) + 1
 
 STATS = [s for s in D["stats"]]
+# the archive's own count is the only project number the site can stand behind:
+# /work/ lists every project, so the stat must match it rather than a separate claim.
+for _s in STATS:
+    _lab = _s.get("label")
+    _en = (_lab.get("en") if isinstance(_lab, dict) else str(_lab)) or ""
+    if "project" in _en.lower():
+        _s["value"] = str(len(PROJECTS))
 CLIENTS = [c for c in D["clients"] if c.get("img")]
 SERVICES = D["services"]
 PROCESS = D["process"]

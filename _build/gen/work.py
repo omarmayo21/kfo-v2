@@ -29,7 +29,6 @@ def work_index(lang):
     body = f"""<section class="phead wrap">
   <div class="phead__top">
     <div style="display:grid;gap:14px">
-      <p class="eyebrow">{esc(label)}</p>
       <h1 class="display d1">{esc(title)}</h1>
     </div>
     <p class="phead__count">{len(PROJECTS)} {esc('projects' if lang=='en' else 'مشروعاً')}</p>
