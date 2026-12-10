@@ -1,4 +1,5 @@
-/* KFO site behaviour: intro curtain, sticky nav, reveal on scroll, hover peek, filters. */
+/* KFO site behaviour: intro curtain, sticky nav, reveal on scroll, masked line rise,
+   sector band drift, project filters. */
 (function () {
   "use strict";
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -60,7 +61,7 @@
   }
 
   /* ---------------------------------------------------------- reveal on scroll */
-  var revealables = [].slice.call(document.querySelectorAll("[data-reveal]"));
+  var revealables = [].slice.call(document.querySelectorAll("[data-reveal], [data-rise]"));
   if ("IntersectionObserver" in window && !reduce) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
@@ -75,23 +76,29 @@
     revealables.forEach(function (el) { el.classList.add("in"); });
   }
 
-  /* ---------------------------------------------------------- hover peek */
-  var peek = document.querySelector("[data-peek-host]");
-  if (peek && window.matchMedia("(hover: hover)").matches) {
-    var peekImg = peek.querySelector("img");
-    document.querySelectorAll("[data-peek]").forEach(function (row) {
-      row.addEventListener("mouseenter", function () {
-        var src = row.getAttribute("data-peek");
-        if (!src) return;
-        peekImg.src = src;
-        peek.classList.add("is-on");
+  /* ---------------------------------------------------------- sector band drift */
+  var bands = [].slice.call(document.querySelectorAll("[data-band]"));
+  if (bands.length && !reduce) {
+    var ticking = false;
+    var drift = function () {
+      var vh = window.innerHeight;
+      bands.forEach(function (band) {
+        var img = band.querySelector("img");
+        if (!img) return;
+        var rect = band.getBoundingClientRect();
+        if (rect.bottom < -160 || rect.top > vh + 160) return;
+        var progress = (rect.top + rect.height / 2 - vh / 2) / vh;
+        progress = Math.max(-1, Math.min(1, progress));
+        img.style.transform = "translate3d(0," + (progress * -5).toFixed(2) + "%,0) scale(1.12)";
       });
-      row.addEventListener("mouseleave", function () { peek.classList.remove("is-on"); });
-      row.addEventListener("mousemove", function (e) {
-        peek.style.left = e.clientX + "px";
-        peek.style.top = e.clientY + "px";
-      });
-    });
+      ticking = false;
+    };
+    var onBandScroll = function () {
+      if (!ticking) { ticking = true; window.requestAnimationFrame(drift); }
+    };
+    window.addEventListener("scroll", onBandScroll, { passive: true });
+    window.addEventListener("resize", onBandScroll);
+    drift();
   }
 
   /* ---------------------------------------------------------- project filter */
