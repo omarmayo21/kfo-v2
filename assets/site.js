@@ -9,17 +9,25 @@
 
   (function () {
     var ease = function (t) { return t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t; };
+    /* one coordinate space for both directions: distance travelled from the start edge */
+    var maxOf = function (track) { return track.scrollWidth - track.clientWidth; };
+    var posOf = function (track) { return Math.abs(track.scrollLeft); };
+    var setPos = function (track, v) { track.scrollLeft = rtl ? -v : v; };
+    var deltaOf = function (track, slide) {
+      var tr = track.getBoundingClientRect(), sr = slide.getBoundingClientRect();
+      return rtl ? (tr.right - sr.right) : (sr.left - tr.left);
+    };
     var scrollTo = function (track, to) {
-      var max = track.scrollWidth - track.clientWidth;
+      var max = maxOf(track);
       to = Math.max(0, Math.min(max, to));
-      if (reduce) { track.scrollLeft = to; return; }
-      var from = track.scrollLeft, dist = to - from, start = null, dur = 420;
+      var from = posOf(track), dist = to - from, start = null, dur = 420;
       if (Math.abs(dist) < 1) return;
       if (track.__raf) cancelAnimationFrame(track.__raf);
+      if (reduce) { setPos(track, to); return; }
       var step = function (ts) {
         if (start === null) start = ts;
         var p = Math.min(1, (ts - start) / dur);
-        track.scrollLeft = from + dist * ease(p);
+        setPos(track, from + dist * ease(p));
         if (p < 1) track.__raf = requestAnimationFrame(step); else track.__raf = null;
       };
       track.__raf = requestAnimationFrame(step);
@@ -43,46 +51,43 @@
           var s = slides()[0];
           return s ? s.getBoundingClientRect().width + gap() : Math.round(track.clientWidth * 0.8);
         };
-        var maxScroll = function () { return track.scrollWidth - track.clientWidth; };
-        var overflows = function () { return maxScroll() > 4; };
         var nearest = function () {
-          var tr = track.getBoundingClientRect(), best = 0, bestD = Infinity;
+          var best = 0, bestD = Infinity;
           slides().forEach(function (s, i) {
-            var d = Math.abs(s.getBoundingClientRect().left - tr.left);
+            var d = Math.abs(deltaOf(track, s));
             if (d < bestD) { bestD = d; best = i; }
           });
           return best;
         };
         var sync = function () {
-          var over = overflows();
-          if (prev) { prev.style.display = over ? "" : "none"; prev.disabled = !over || Math.abs(track.scrollLeft) <= 2; }
-          if (next) { next.style.display = over ? "" : "none"; next.disabled = !over || track.scrollLeft >= maxScroll() - 2; }
+          var max = maxOf(track), pos = posOf(track), over = max > 4;
+          if (prev) { prev.style.display = over ? "" : "none"; prev.disabled = !over || pos <= 2; }
+          if (next) { next.style.display = over ? "" : "none"; next.disabled = !over || pos >= max - 2; }
           if (dotBtns.length) {
             var k = nearest();
             dotBtns.forEach(function (b, i) { b.classList.toggle("is-on", i === k); });
           }
         };
 
-        if (prev) prev.addEventListener("click", function (e) { e.preventDefault(); scrollTo(track, track.scrollLeft - stepWidth()); });
-        if (next) next.addEventListener("click", function (e) { e.preventDefault(); scrollTo(track, track.scrollLeft + stepWidth()); });
+        if (prev) prev.addEventListener("click", function (e) { e.preventDefault(); scrollTo(track, posOf(track) - stepWidth()); });
+        if (next) next.addEventListener("click", function (e) { e.preventDefault(); scrollTo(track, posOf(track) + stepWidth()); });
         dotBtns.forEach(function (b, i) {
           b.addEventListener("click", function (e) {
             e.preventDefault();
             var s = slides()[i];
             if (!s) return;
-            var tr = track.getBoundingClientRect();
-            scrollTo(track, track.scrollLeft + (s.getBoundingClientRect().left - tr.left));
+            scrollTo(track, posOf(track) + deltaOf(track, s));
           });
         });
 
         /* drag: pointer events where they exist, touch + mouse otherwise */
         var down = false, startX = 0, startLeft = 0, moved = 0;
-        var begin = function (x) { down = true; moved = 0; startX = x; startLeft = track.scrollLeft; track.classList.add("is-dragging"); };
+        var begin = function (x) { down = true; moved = 0; startX = x; startLeft = posOf(track); track.classList.add("is-dragging"); };
         var move = function (x) {
           if (!down) return;
           var dx = x - startX;
           moved = Math.max(moved, Math.abs(dx));
-          if (moved > 3) track.scrollLeft = startLeft - dx * (rtl ? -1 : 1);
+          if (moved > 3) setPos(track, startLeft - dx);
         };
         var end = function () {
           if (!down) return;
@@ -91,8 +96,7 @@
           if (moved < 6) return;
           var s = slides()[nearest()];
           if (!s) return;
-          var tr = track.getBoundingClientRect();
-          scrollTo(track, track.scrollLeft + (s.getBoundingClientRect().left - tr.left));
+          scrollTo(track, posOf(track) + deltaOf(track, s));
         };
         if (window.PointerEvent) {
           track.addEventListener("pointerdown", function (e) { if (e.pointerType === "mouse" && e.button !== 0) return; begin(e.clientX); });
