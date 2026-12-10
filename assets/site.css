@@ -422,10 +422,11 @@ body.lang-ar .editorial__meta { letter-spacing: 0; font-variant-caps: normal; fo
   display: grid; grid-template-columns: minmax(0, 1fr) clamp(220px, 24vw, 340px);
   gap: clamp(32px, 5vw, 96px); align-items: end;
 }
-.close__main { display: grid; justify-items: start; gap: clamp(22px, 2.4vw, 34px); max-width: 24ch; }
+.close__main { display: grid; justify-items: start; gap: clamp(22px, 2.4vw, 34px); max-width: min(820px, 100%); }
 .close__title {
   margin: 0; font-family: var(--serif); font-weight: 300;
-  font-size: clamp(38px, 6vw, 104px); line-height: .96; letter-spacing: -.04em;
+  font-size: clamp(38px, 5.6vw, 92px); line-height: .98; letter-spacing: -.04em;
+  max-width: 14ch; text-wrap: balance;
 }
 .close__lede {
   margin: 0; max-width: 44ch; font-size: clamp(14px, 1.15vw, 17px);
