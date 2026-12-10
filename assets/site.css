@@ -306,7 +306,7 @@ html[dir="rtl"] .intro__bar i { transform-origin: right; }
 .tab {
   flex: 1 1 0; padding: clamp(16px, 1.8vw, 24px) 10px;
   font-size: 12px; letter-spacing: .12em; text-transform: uppercase; font-weight: 500;
-  color: rgba(242, 239, 232, .5); border-block-end: 2px solid transparent; white-space: nowrap;
+  color: rgba(242, 239, 232, .58); border-block-end: 2px solid transparent; white-space: nowrap;
   transition: color .3s ease, border-color .3s ease;
 }
 body.lang-ar .tab { letter-spacing: .02em; text-transform: none; font-size: 13px; }
@@ -330,10 +330,10 @@ body.lang-ar .tab { letter-spacing: .02em; text-transform: none; font-size: 13px
 .marquee__track { display: flex; width: max-content; animation: marquee 84s linear infinite; }
 .marquee:hover .marquee__track { animation-play-state: paused; }
 .marquee__list { display: flex; align-items: center; }
-.marquee__cell { flex: none; width: clamp(120px, 11vw, 180px); display: grid; place-items: center; padding-inline: clamp(14px, 2vw, 30px); }
+.marquee__cell { flex: none; width: clamp(150px, 13vw, 215px); display: grid; place-items: center; padding-inline: clamp(16px, 2.2vw, 34px); }
 .marquee__cell img {
-  max-height: 52px; width: auto; mix-blend-mode: multiply;
-  filter: grayscale(1); opacity: .68; transition: filter .35s ease, opacity .35s ease;
+  max-height: 72px; width: auto; mix-blend-mode: multiply;
+  filter: grayscale(1) contrast(1.06); opacity: .92; transition: filter .35s ease, opacity .35s ease;
 }
 .marquee__cell:hover img { filter: none; opacity: 1; }
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
