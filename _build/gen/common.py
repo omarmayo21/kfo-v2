@@ -1,6 +1,11 @@
-import json, os, re, html, shutil
+import json, os, re, html, shutil, hashlib
 
 BASE = os.environ.get("KFO_BASE", "https://kfo-v2.vercel.app")
+
+
+def asset_v(name):
+    with open(f"/tmp/build/src/{name}", "rb") as f:
+        return hashlib.sha1(f.read()).hexdigest()[:8]
 
 ROOT = "/tmp/build"
 D = json.load(open(f"{ROOT}/content.json", encoding="utf-8"))
@@ -304,7 +309,7 @@ def shell(lang, page, title, desc, body, slug=None, on_hero=False, og=HERO):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/site.css?v={asset_v('site.css')}">
 </head>
 <body>
 {header(lang, page, on_hero)}
@@ -312,7 +317,7 @@ def shell(lang, page, title, desc, body, slug=None, on_hero=False, og=HERO):
 {body}
 </main>
 {footer(lang)}
-<script src="/assets/site.js" defer></script>
+<script src="/assets/site.js?v={asset_v('site.js')}" defer></script>
 </body>
 </html>"""
 
