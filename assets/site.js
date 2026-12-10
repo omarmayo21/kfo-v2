@@ -112,52 +112,6 @@
     frame();
   }
 
-  /* ---------------------------------------------------------- sector rows: photograph follows the cursor */
-  var peek = document.querySelector("[data-peek-el]");
-  var peekImg = peek ? peek.querySelector("img") : null;
-  if (peek && peekImg && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-    var px = 0, py = 0, tx = 0, ty = 0, looping = false, shown = false;
-    var loop = function () {
-      px += (tx - px) * 0.16;
-      py += (ty - py) * 0.16;
-      peek.style.left = px.toFixed(1) + "px";
-      peek.style.top = py.toFixed(1) + "px";
-      if (shown || Math.abs(tx - px) > 0.6 || Math.abs(ty - py) > 0.6) {
-        window.requestAnimationFrame(loop);
-      } else {
-        looping = false;
-      }
-    };
-    var start = function () {
-      if (!looping) { looping = true; window.requestAnimationFrame(loop); }
-    };
-    document.addEventListener("mousemove", function (e) {
-      tx = e.clientX; ty = e.clientY;
-      if (!px && !py) { px = tx; py = ty; }
-      if (shown) start();
-    }, { passive: true });
-    document.addEventListener("mouseover", function (e) {
-      var row = e.target.closest(".irow[data-peek]");
-      if (!row) return;
-      var src = row.getAttribute("data-peek");
-      if (peekImg.getAttribute("src") !== src) peekImg.setAttribute("src", src);
-      peek.classList.add("is-on");
-      shown = true;
-      start();
-    });
-    document.addEventListener("mouseout", function (e) {
-      var row = e.target.closest(".irow[data-peek]");
-      if (!row) return;
-      if (e.relatedTarget && row.contains(e.relatedTarget)) return;
-      peek.classList.remove("is-on");
-      shown = false;
-    });
-    document.addEventListener("scroll", function () {
-      peek.classList.remove("is-on");
-      shown = false;
-    }, { passive: true });
-  }
-
   /* ---------------------------------------------------------- featured projects carousel */
   [].slice.call(document.querySelectorAll("[data-car]")).forEach(function (car) {
     var track = car.querySelector("[data-car-track]");
@@ -229,23 +183,6 @@
     }, true);
     sync();
   });
-
-  /* ---------------------------------------------------------- cursor-follow VIEW label */
-  var label = document.querySelector("[data-cursorlabel]");
-  if (label && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-    var move = function (e) {
-      label.style.left = e.clientX + "px";
-      label.style.top = e.clientY + "px";
-    };
-    document.addEventListener("mousemove", move, { passive: true });
-    document.addEventListener("pointerover", function (e) {
-      if (e.target.closest("[data-cursor='view']")) label.classList.add("is-on");
-    });
-    document.addEventListener("pointerout", function (e) {
-      if (e.target.closest("[data-cursor='view']")) label.classList.remove("is-on");
-    });
-    document.addEventListener("scroll", function () { label.classList.remove("is-on"); }, { passive: true });
-  }
 
   /* ---------------------------------------------------------- project filter */
   var filterBar = document.querySelector("[data-filter-bar]");
