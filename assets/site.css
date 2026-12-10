@@ -758,7 +758,7 @@ a, button, .btn, .chip { transition-duration: .3s; transition-timing-function: c
 .galwrap { padding-block: clamp(26px, 3.4vw, 46px) clamp(36px, 5vw, 70px); }
 .gal { position: relative; }
 .gal__track {
-  display: flex; gap: clamp(12px, 1.4vw, 20px);
+  display: flex; align-items: start; gap: clamp(12px, 1.4vw, 20px);
   overflow-x: auto; scrollbar-width: none; cursor: grab;
   padding-inline: var(--gut);
 }
@@ -766,6 +766,7 @@ a, button, .btn, .chip { transition-duration: .3s; transition-timing-function: c
 .gal__track.is-dragging { cursor: grabbing; }
 .gal__item { flex: 0 0 clamp(280px, 56vw, 820px); display: grid; gap: clamp(8px, .9vw, 12px); margin: 0; }
 .gal__frame { display: block; overflow: hidden; aspect-ratio: 3 / 2; background: var(--ink-2); }
+.gal__frame img { display: block; }
 .gal__frame img {
   width: 100%; height: 100%; object-fit: cover;
   transition: transform 1.1s cubic-bezier(.2, .8, .2, 1);
