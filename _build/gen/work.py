@@ -54,9 +54,8 @@ def spec_rows(lang, p):
     idx = 2 if lang == "ar" else 0
     rows = []
     for pair in p["pairs"]:
-        label, value = pair[idx], pair[idx + 1]
-        if not value:
-            label, value = pair[0], pair[1]
+        label = pair[idx] or pair[0]
+        value = pair[idx + 1] or pair[1]
         if value:
             rows.append((label, value))
     return rows
