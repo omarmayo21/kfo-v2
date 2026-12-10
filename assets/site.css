@@ -330,7 +330,7 @@ html[dir="rtl"] .intro__bar i { transform-origin: right; }
 .sectors .slide__title { color: var(--ink); }
 .sectors .slide__num { color: var(--mute); }
 .sectors .slide__data { color: var(--mute); }
-.sectors .slide__more { color: var(--ink); }
+.sectors .slide__more { color: var(--ink); display: grid; gap: clamp(8px, .9vw, 12px); }
 .sectors .car__btn {
   border-color: var(--line); background: var(--paper); color: var(--ink);
 }
@@ -513,6 +513,10 @@ html[dir="rtl"] .marquee__track { animation-direction: reverse; }
 .slide:hover .slide__frame img, .slide:focus-visible .slide__frame img { filter: none; }
 .slide:hover .slide__frame img { transform: scale(1.045); }
 .slide__body { display: grid; grid-template-columns: auto 1fr; gap: 7px 14px; align-items: baseline; }
+.slide__more { grid-column: 1 / -1; display: block; }
+.slide__desc { display: block; }
+.slide__cta { display: inline-flex; align-items: center; gap: 10px; }
+.slide__cta .ico { width: 17px; height: 17px; }
 .slide__num { grid-row: 1 / span 2; font-size: 11px; letter-spacing: .08em; font-variant-numeric: tabular-nums; color: rgba(242, 239, 232, .5); }
 .slide__title {
   font-family: var(--serif); font-weight: 300; font-size: clamp(19px, 1.85vw, 27px);
