@@ -8,7 +8,7 @@ INTERIOR = "https://cdn.sanity.io/images/mrjotrl0/production/d7981d9115c6b11deb0
 
 def numbers(lang):
     cells = "".join(
-        f'<div class="numbers__cell"><b class="mono">{s["value"]}{esc(L(s["suffix"], lang))}</b><span>{esc(L(s["label"], lang))}</span></div>'
+        f'<div class="numbers__cell"><b class="mono" dir="ltr">{s["value"]}{esc(L(s["suffix"], lang))}</b><span>{esc(L(s["label"], lang))}</span></div>'
         for s in STATS
     )
     return f'<section class="numbers"><div class="wrap numbers__grid">{cells}</div></section>'

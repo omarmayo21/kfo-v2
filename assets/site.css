@@ -975,3 +975,6 @@ html[lang="ar"] .lead-plate figcaption { letter-spacing: 0; text-transform: none
   .hero__stat span { font-size: 9.5px; letter-spacing: 0.1em; }
   .hero__cue { grid-column: 1 / -1; margin-block-start: 6px; }
 }
+
+.hero .eyebrow { color: rgba(246, 241, 231, 0.78); }
+.hero__aside .eyebrow { color: rgba(246, 241, 231, 0.72); }

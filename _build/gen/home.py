@@ -7,7 +7,7 @@ def hero(lang):
     tag = T(lang, "hero.tagline", "")
     badge = T(lang, "hero.yearsBadge", "")
     stats = "".join(
-        f'<div class="hero__stat"><b class="mono">{s["value"]}{esc(L(s["suffix"], lang))}</b>'
+        f'<div class="hero__stat"><b class="mono" dir="ltr">{s["value"]}{esc(L(s["suffix"], lang))}</b>'
         f'<span>{esc(L(s["label"], lang))}</span></div>'
         for s in STATS[1:4]
     )
@@ -69,7 +69,7 @@ def statement(lang):
 
 def numbers(lang):
     cells = "".join(
-        f'<div class="numbers__cell"><b class="mono">{s["value"]}{esc(L(s["suffix"], lang))}</b>'
+        f'<div class="numbers__cell"><b class="mono" dir="ltr">{s["value"]}{esc(L(s["suffix"], lang))}</b>'
         f'<span>{esc(L(s["label"], lang))}</span></div>'
         for s in STATS
     )
