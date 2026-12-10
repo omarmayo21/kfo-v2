@@ -19,7 +19,7 @@
   --line-soft: rgba(13, 26, 43, .08);
   --line-light: rgba(242, 239, 232, .22);
   --sans: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --serif: "Bodoni Moda", Georgia, "Times New Roman", serif;
   --gut: clamp(20px, 4vw, 64px);
   --max: 1480px;
   --nav-h: 92px;
@@ -40,7 +40,7 @@ body {
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
-html[dir="rtl"] body, body.lang-ar { font-family: "IBM Plex Sans Arabic", var(--sans); }
+html[dir="rtl"] body, body.lang-ar { font-family: "IBM Plex Sans Arabic", var(--sans); --serif: "IBM Plex Sans Arabic", "Archivo", sans-serif; }
 body.lang-ar .h1, body.lang-ar .h2, body.lang-ar .introline__text, body.lang-ar .sechead__text,
 body.lang-ar .irow__name, body.lang-ar .editorial__name, body.lang-ar .featured__title,
 body.lang-ar .slide__title, body.lang-ar .numbers__num, body.lang-ar .close__title { font-weight: 300; }
