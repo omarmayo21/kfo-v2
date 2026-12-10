@@ -86,6 +86,17 @@ for c in D["categories"]:
         "emphasis": c.get("emphasis", False),
     })
 
+def norm(s):
+    if not s:
+        return s
+    return (s.replace(" - KSA", ", KSA")
+             .replace(" - المملكة العربية السعودية", "، المملكة العربية السعودية"))
+
+
+CAT_TITLE_RAW = {}
+for _c in D["categories"]:
+    CAT_TITLE_RAW[_c["slug"]["current"] if isinstance(_c["slug"], dict) else _c["slug"]] = _c["title"]
+
 PROJECTS = []
 for i, p in enumerate(D["projects"], start=1):
     cat = (p.get("category") or {}).get("slug", {})
@@ -129,13 +140,15 @@ for i, p in enumerate(D["projects"], start=1):
 
     dl = {}
     for lang in ("en", "ar"):
-        loc = part("location", "location", lang)
+        loc = norm(part("location", "location", lang))
         city = re.split(r"\s*[-–,]\s*", loc)[0] if loc else ""
         scope = part("scope of work", "services", lang)
         cap = part("projects capacity", "status", lang)
         area = part("total built area", "area", lang)
-        parts = [x for x in (city, scope, cap or area) if x]
-        dl[lang] = parts
+        sector_title = L(CAT_TITLE_RAW.get(cat_slug, {}), lang).lower()
+        if scope and sector_title and scope.strip().lower() == sector_title.strip().lower():
+            scope = ""
+        dl[lang] = [x for x in (city, cap, area, scope) if x]
 
     PROJECTS.append({
         "n": i,

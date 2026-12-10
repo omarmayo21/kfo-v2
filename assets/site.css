@@ -955,3 +955,23 @@ html[lang="ar"] .lead-plate figcaption { letter-spacing: 0; text-transform: none
   margin: 0;
   padding-block-start: 14px;
 }
+
+/* ---------- refinements ---------- */
+
+.hero .eyebrow,
+.hero__cap { text-shadow: 0 1px 14px rgba(0, 0, 0, 0.5); }
+
+.plates--pair figure img {
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  width: 100%;
+}
+
+@media (max-width: 560px) {
+  .d1 { font-size: clamp(40px, 12.4vw, 64px); }
+  html[lang="ar"] .d1 { font-size: clamp(34px, 10.4vw, 54px); }
+  .hero__bar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hero__stat b { font-size: 20px; }
+  .hero__stat span { font-size: 9.5px; letter-spacing: 0.1em; }
+  .hero__cue { grid-column: 1 / -1; margin-block-start: 6px; }
+}

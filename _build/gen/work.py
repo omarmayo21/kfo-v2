@@ -67,7 +67,8 @@ def project(lang, p):
     city = dline(p, lang, 1).replace(" &middot; ", "") or L(p["location"], lang)
     rows = spec_rows(lang, p)
     spech = "".join(f"<div><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>" for k, v in rows)
-    over = " &middot; ".join(x for x in [sector, L(p["location"], lang)] if x)
+    from .common import norm
+    over = " &middot; ".join(x for x in [sector, norm(L(p["location"], lang))] if x)
 
     imgs = p["img"]
     lead = imgs[0]
@@ -96,7 +97,7 @@ def project(lang, p):
     <p class="eyebrow">{over}</p>
     <h1 class="display d1" style="max-width:26ch">{esc(L(p['title'],lang))}</h1>
   </div>
-  <p class="lede">{esc(L(p['excerpt'],lang) or '')}</p>
+  {"" if rows else f'<p class="lede">{esc(L(p["excerpt"],lang) or "")}</p>'}
   <dl class="spec">{spech}</dl>
 </section>
 <section class="wrap" style="padding-block-end:clamp(20px,3vw,32px)">
