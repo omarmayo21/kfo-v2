@@ -126,8 +126,11 @@ for i, p in enumerate(D["projects"], start=1):
     pairs = []
     for line in en_lines:
         k, v = line.split(":", 1)
-        ak, av = ar_for(k.strip())
-        pairs.append((k.strip(), v.strip(), ak, av))
+        k = k.strip()
+        ak, av = ar_for(k)
+        if not ak:
+            ak = AR_KEY.get(k.lower(), (k,))[0]
+        pairs.append((k, v.strip(), ak, av))
     spec_by = {k.lower(): (k, v, ak, av) for k, v, ak, av in pairs}
 
     def part(key, field=None, lang="en"):
