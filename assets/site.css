@@ -828,5 +828,6 @@ html[dir="rtl"] .nextproj:hover .nextproj__arrow { transform: translateX(-4px); 
 @media (max-width: 760px) {
   /* aspect-ratio plus a min-height forced a 747px-wide block on a 390px screen */
   .nextproj { aspect-ratio: auto; min-height: 0; height: 62svh; }
-  .nextproj__arrow { width: 44px; height: 44px; }
+  .nextproj__arrow { width: 44px; height: 44px; inset-block-end: auto; inset-block-start: 18px; }
+  .nextproj__title { max-width: none; padding-inline-end: 0; }
 }
