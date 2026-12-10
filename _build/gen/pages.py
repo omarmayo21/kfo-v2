@@ -75,7 +75,7 @@ def studio_page(lang):
   <div class="logos">{''.join(f'<div class="logos__cell"><img src="{cl["logo"]}" alt="" loading="lazy" decoding="async"></div>' for cl in CLIENTS)}</div>
 </section>"""
 
-    hero_img = SITE["hero_alt"] or img
+    hero_img = SITE["hero"] or img
     body = (_phead(lang, hero_img, c("pages.about.storyLabel", lang, "About us"),
                    c("hero.title1", lang, "KFO") + " " + c("hero.title2", lang, ""),
                    c("hero.tagline", lang, ""))
@@ -166,7 +166,7 @@ def contact_page(lang):
     </div>
     <div data-reveal>
       <h2 class="h3" style="margin-block-end:10px">{esc(c('pages.contact.visitHeading', lang, 'Visit us'))}</h2>
-      <p style="max-width:34ch">{esc(SITE['address'][lang])} &middot; {esc(SITE['city'][lang])}</p>
+      <p style="max-width:34ch">{esc(SITE['address'][lang])}</p>
       <a class="btn btn--outline" style="margin-block-start:18px" href="https://maps.google.com/?q={esc(SITE['address']['en'])}" target="_blank" rel="noopener">
         {icon('map-pin', 'ico')}{esc('Open in Maps' if lang == 'en' else 'افتح في الخرائط')}
       </a>
