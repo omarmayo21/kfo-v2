@@ -41,7 +41,7 @@ def studio(lang):
   </div>
 </section>
 <section class="wrap" style="padding-block-end:clamp(40px,6vw,80px)">
-  <figure class="lead-plate" data-reveal>{img_tag(INTERIOR, esc(L(SITE['name'],lang)), '100vw', '', 'eager')}</figure>
+  <figure class="lead-plate" data-reveal>{img_tag(INTERIOR, L(SITE['name'],lang), '100vw', '', 'eager')}</figure>
 </section>
 {numbers(lang)}
 <section class="section wrap">

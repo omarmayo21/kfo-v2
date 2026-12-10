@@ -59,16 +59,17 @@ def alt_url(lang, page="home", slug=None):
 
 # ---------------------------------------------------------------- images
 
-def img_tag(url, alt, sizes="100vw", cls="", loading="lazy", ratio=None):
+def img_tag(url, alt, sizes="100vw", cls="", loading="lazy"):
     if not url:
         return ""
-    m = re.match(r"(https://cdn\.sanity\.io/images/[^?]+)-(\d+)x(\d+)\.(\w+)\?", url)
+    m = re.match(r"(https://cdn\.sanity\.io/images/[^?]+?)-(\d+)x(\d+)\.(\w+)", url)
     if not m:
         return f'<img src="{esc(url)}" alt="{esc(alt)}" loading="{loading}" class="{cls}">'
     base, w, h, ext = m.group(1), int(m.group(2)), int(m.group(3)), m.group(4)
+    path = f"{base}-{w}x{h}.{ext}"
     widths = [x for x in (480, 760, 1100, 1500, 1900) if x <= w] or [w]
-    srcset = ", ".join(f"{base}-{min(x, w)}x{round(h * min(x, w) / w)}.{ext}?w={min(x, w)}&q=78&auto=format {min(x, w)}w" for x in widths)
-    src = f"{base}-{min(1500, w)}x{round(h * min(1500, w) / w)}.{ext}?w={min(1500, w)}&q=80&auto=format"
+    srcset = ", ".join(f"{path}?w={x}&q=78&auto=format {x}w" for x in widths)
+    src = f"{path}?w={min(1500, w)}&q=80&auto=format"
     return (f'<img src="{src}" srcset="{srcset}" sizes="{sizes}" alt="{esc(alt)}" '
             f'loading="{loading}" decoding="async" class="{cls}" width="{w}" height="{h}">')
 
@@ -138,7 +139,7 @@ if len(FEATURED) < 6:
     FEATURED += [p for p in PROJECTS if not p["featured"] and len(p["img"]) >= 10][: 6 - len(FEATURED)]
 FEATURED = FEATURED[:6]
 
-HERO = "https://cdn.sanity.io/images/mrjotrl0/production/d2478cccf7eb17fc11ba49219524642f6fb1e7db-1190x773.jpg"
+HERO = "/assets/hero.jpg"
 
 # ---------------------------------------------------------------- chrome
 
@@ -168,8 +169,8 @@ def header(lang, page, on_hero=False):
     return f"""<a class="skip" href="#main">{esc(T(lang,'nav.skipToContent','Skip to main content'))}</a>
 <header class="{cls}">
   <a class="hdr__logo" href="{url_for(lang)}" aria-label="{esc(L(SITE['name'], lang))}">
-    <img class="logo-dark" src="{logo(lang)}" alt="{esc(L(SITE['shortName'], lang) or 'KFO')}" width="440" height="283">
-    <img class="logo-light" src="/assets/logo-light.png" alt="" width="440" height="283" aria-hidden="true">
+    <img class="logo-dark" src="/assets/logo-mark.png" alt="{esc(L(SITE['shortName'], lang) or 'KFO')}" width="880" height="392">
+    <img class="logo-light" src="/assets/logo-mark-light.png" alt="" width="880" height="392" aria-hidden="true">
   </a>
   <nav class="hdr__nav" aria-label="Primary">{''.join(links)}</nav>
   <div class="hdr__side">
@@ -180,7 +181,7 @@ def header(lang, page, on_hero=False):
 </header>
 <div class="mnav" id="mnav">
   <div class="mnav__top">
-    <img class="logo-light" src="/assets/logo-light.png" alt="KFO" height="34" width="52">
+    <img class="logo-light" src="/assets/logo-mark-light.png" alt="KFO" height="30" width="67">
     <button class="mnav__close" aria-label="{esc(T(lang,'nav.closeMenu','Close menu'))}">&times;</button>
   </div>
   <nav aria-label="Mobile"><ul>{mlinks}</ul></nav>

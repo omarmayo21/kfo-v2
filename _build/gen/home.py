@@ -16,7 +16,7 @@ def hero(lang):
     else:
         title = '<span class="line1">خالد الفقيه</span><span class="line2">للاستشارات<br>الهندسية</span>'
     return f"""<section class="hero">
-  <div class="hero__media">{img_tag(HERO, esc(T(lang,'hero.slideAlt','')), '100vw', '', 'eager')}</div>
+  <div class="hero__media">{img_tag(HERO, T(lang,'hero.slideAlt',''), '100vw', '', 'eager')}</div>
   <div class="hero__scrim"></div>
   <div class="wrap hero__inner">
     <div class="hero__top">
@@ -107,7 +107,7 @@ def featured(lang):
         wide = " card--wide" if idx == 0 else ""
         meta = " &middot; ".join(x for x in [L(CAT_TITLE.get(p["sector"], {}), lang), L(p["location"], lang)] if x)
         cards.append(f"""<a class="card{wide}" href="{url_for(lang,'project',p['slug'])}" data-reveal>
-      <div class="card__frame">{img_tag(p['img'][0], esc(L(p['title'],lang)), '(min-width:860px) 50vw, 100vw')}</div>
+      <div class="card__frame">{img_tag(p['img'][0], L(p['title'],lang), '(min-width:860px) 50vw, 100vw')}</div>
       <div class="card__cap">
         <span class="card__num mono">{p['n']:02d}</span>
         <h3 class="card__title">{esc(L(p['title'],lang))}</h3>

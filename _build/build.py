@@ -14,6 +14,8 @@ os.makedirs(f"{DIST}/assets", exist_ok=True)
 # static assets
 shutil.copy(f"{ROOT}/src/site.css", f"{DIST}/assets/site.css")
 shutil.copy(f"{ROOT}/src/site.js", f"{DIST}/assets/site.js")
+for a in ("hero.jpg", "logo-mark.png", "logo-mark-light.png"):
+    shutil.copy(f"{ROOT}/assets/{a}", f"{DIST}/assets/{a}")
 
 # inverted logo for dark backgrounds
 src = Image.open(f"{ROOT}/logo.png").convert("RGBA")
