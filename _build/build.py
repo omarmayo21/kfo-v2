@@ -1,69 +1,61 @@
-import os, shutil, sys
-from PIL import Image
+import os, shutil, sys, json
 
-sys.path.insert(0, "/tmp/build")
-from gen import common, home, work, pages
+ROOT = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, ROOT)
+DIST = os.path.join(ROOT, "dist")
 
-ROOT = "/tmp/build"
-DIST = f"{ROOT}/dist"
+from gen import home, work, pages
+from gen.content import PROJECTS, LANGS, SITE
 
 if os.path.isdir(DIST):
     shutil.rmtree(DIST)
-os.makedirs(f"{DIST}/assets", exist_ok=True)
+os.makedirs(os.path.join(DIST, "assets"), exist_ok=True)
 
 # static assets
-shutil.copy(f"{ROOT}/src/site.css", f"{DIST}/assets/site.css")
-shutil.copy(f"{ROOT}/src/site.js", f"{DIST}/assets/site.js")
-for a in ("hero.jpg", "cta.jpg", "logo-mark.png", "logo-mark-light.png"):
-    shutil.copy(f"{ROOT}/assets/{a}", f"{DIST}/assets/{a}")
+shutil.copy(os.path.join(ROOT, "src/site.css"), os.path.join(DIST, "assets/site.css"))
+shutil.copy(os.path.join(ROOT, "src/site.js"), os.path.join(DIST, "assets/site.js"))
+for f in ("logo-mark.png", "logo-mark-light.png", "logo-light.png"):
+    shutil.copy(os.path.join(ROOT, "assets", f), os.path.join(DIST, "assets", f))
+shutil.copytree(os.path.join(ROOT, "assets/icons"), os.path.join(DIST, "assets/icons"), dirs_exist_ok=True)
 
-# inverted logo for dark backgrounds
-src = Image.open(f"{ROOT}/logo.png").convert("RGBA")
-px = src.load()
-w, h = src.size
-for y in range(h):
-    for x in range(w):
-        r, g, b, a = px[x, y]
-        if a < 8:
-            continue
-        if b > r + 20 and g > r:      # navy
-            px[x, y] = (242, 237, 227, a)
-        else:                          # grey
-            px[x, y] = (150, 143, 129, a)
-src.save(f"{DIST}/assets/logo-light.png")
-
-# favicon
-open(f"{DIST}/assets/favicon.svg", "w").write(
+open(os.path.join(DIST, "assets/favicon.svg"), "w").write(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
-    '<rect width="64" height="64" fill="#12120f"/>'
-    '<text x="32" y="43" font-family="Georgia,serif" font-size="27" fill="#ece7dd" text-anchor="middle">KFO</text>'
-    "</svg>"
-)
+    '<rect width="64" height="64" fill="#0d1a2b"/>'
+    '<text x="32" y="43" font-family="Georgia,serif" font-size="26" fill="#f2efe8" text-anchor="middle">KFO</text>'
+    "</svg>")
 
-for lang in common.LANGS:
-    home.build(lang)
-    work.build(lang)
-    pages.build(lang)
 
-pages.build_404()
+def write(path, html):
+    full = os.path.join(DIST, path)
+    os.makedirs(os.path.dirname(full), exist_ok=True)
+    with open(full, "w", encoding="utf-8") as f:
+        f.write(html)
 
-# robots + sitemap
+
+pages_out = []
+for lang in LANGS:
+    prefix = "" if lang == "en" else "ar/"
+    write(f"{prefix}index.html", home.page(lang)); pages_out.append(f"/{prefix}")
+    write(f"{prefix}work/index.html", work.index_page(lang)); pages_out.append(f"/{prefix}work/")
+    write(f"{prefix}studio/index.html", pages.studio_page(lang)); pages_out.append(f"/{prefix}studio/")
+    write(f"{prefix}services/index.html", pages.services_page(lang)); pages_out.append(f"/{prefix}services/")
+    write(f"{prefix}contact/index.html", pages.contact_page(lang)); pages_out.append(f"/{prefix}contact/")
+    write(f"{prefix}404.html", pages.not_found_page(lang))
+    for path, html in work.all_project_pages(lang).items():
+        write(f"{prefix}{path}", html)
+        pages_out.append(f"/{prefix}{path.replace('index.html', '')}")
+
+# 404 at the root, plus one per language folder so Vercel picks the nearest
+write("404.html", pages.not_found_page("en"))
+
+write("robots.txt", "User-agent: *\nAllow: /\nSitemap: https://kfoco.com/sitemap.xml\n")
+
 urls = []
-for lang in common.LANGS:
-    urls.append(common.url_for(lang, "home"))
-    urls.append(common.url_for(lang, "work"))
-    urls.append(common.url_for(lang, "studio"))
-    urls.append(common.url_for(lang, "services"))
-    urls.append(common.url_for(lang, "contact"))
-    for p in common.PROJECTS:
-        urls.append(common.url_for(lang, "project", p["slug"]))
-base = os.environ.get("KFO_BASE", "https://kfo-v2.vercel.app")
-open(f"{DIST}/sitemap.xml", "w").write(
-    '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    + "".join(f"  <url><loc>{base}{u}</loc></url>\n" for u in urls)
-    + "</urlset>\n"
-)
-open(f"{DIST}/robots.txt", "w").write(f"User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n")
+for p in sorted(set(pages_out)):
+    urls.append(f'<url><loc>https://kfoco.com{p}</loc><changefreq>monthly</changefreq></url>')
+write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n'
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(urls) + "</urlset>")
 
-n = sum(len(files) for _, _, files in os.walk(DIST))
-print("pages/files:", n, "projects:", len(common.PROJECTS), "featured:", len(common.FEATURED))
+count = sum(len(files) for _, _, files in os.walk(DIST))
+print(f"built {count} files into {DIST}")
+print(f"pages: {len(set(pages_out))}")

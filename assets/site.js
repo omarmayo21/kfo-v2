@@ -1,120 +1,125 @@
+/* KFO site behaviour: intro curtain, sticky nav, reveal on scroll, hover peek, filters. */
 (function () {
   "use strict";
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  var doc = document.documentElement;
-  doc.classList.add("js");
-
-  /* ---- header state ---- */
-  var hdr = document.querySelector(".hdr");
-  if (hdr) {
-    var solidAt = hdr.classList.contains("on-hero") ? window.innerHeight * 0.72 : 8;
-    var setHdr = function () {
-      if (window.scrollY > solidAt) hdr.classList.add("is-solid");
-      else hdr.classList.remove("is-solid");
+  /* ---------------------------------------------------------- intro curtain */
+  var intro = document.getElementById("intro");
+  if (intro) {
+    var seen = false;
+    try { seen = sessionStorage.getItem("kfo-intro") === "1"; } catch (e) {}
+    var finish = function (remember) {
+      if (!intro || intro.classList.contains("intro--done")) return;
+      intro.classList.add("intro--done");
+      window.setTimeout(function () { intro.classList.add("intro--gone"); }, 950);
+      if (remember) { try { sessionStorage.setItem("kfo-intro", "1"); } catch (e) {} }
+      document.body.classList.add("intro-finished");
     };
-    setHdr();
-    window.addEventListener("scroll", setHdr, { passive: true });
-    window.addEventListener("resize", function () {
-      solidAt = hdr.classList.contains("on-hero") ? window.innerHeight * 0.72 : 8;
-      setHdr();
+    if (seen || reduce) {
+      intro.classList.add("intro--gone");
+      document.body.classList.add("intro-finished");
+    } else {
+      document.documentElement.style.overflow = "hidden";
+      window.setTimeout(function () {
+        document.documentElement.style.overflow = "";
+        finish(true);
+      }, 2150);
+      intro.addEventListener("click", function () {
+        document.documentElement.style.overflow = "";
+        finish(true);
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" || e.key === " " || e.key === "Enter") {
+          document.documentElement.style.overflow = "";
+          finish(true);
+        }
+      });
+    }
+  }
+
+  /* ---------------------------------------------------------- nav */
+  var nav = document.getElementById("nav");
+  var onScroll = function () {
+    if (!nav) return;
+    if (window.scrollY > 40) nav.classList.add("is-solid");
+    else nav.classList.remove("is-solid");
+  };
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  var burger = document.querySelector("[data-menu]");
+  var mobile = document.getElementById("mobilemenu");
+  if (burger && mobile) {
+    burger.addEventListener("click", function () {
+      var open = mobile.hasAttribute("hidden");
+      if (open) mobile.removeAttribute("hidden");
+      else mobile.setAttribute("hidden", "");
+      burger.setAttribute("aria-expanded", open ? "true" : "false");
+      document.documentElement.style.overflow = open ? "hidden" : "";
     });
   }
 
-  /* ---- mobile menu ---- */
-  var mnav = document.querySelector(".mnav");
-  var burger = document.querySelector(".burger");
-  var closeBtn = document.querySelector(".mnav__close");
-  function openMenu() {
-    if (!mnav) return;
-    mnav.classList.add("is-open");
-    if (burger) burger.setAttribute("aria-expanded", "true");
-    document.body.style.overflow = "hidden";
-  }
-  function closeMenu() {
-    if (!mnav) return;
-    mnav.classList.remove("is-open");
-    if (burger) burger.setAttribute("aria-expanded", "false");
-    document.body.style.overflow = "";
-  }
-  if (burger) burger.addEventListener("click", openMenu);
-  if (closeBtn) closeBtn.addEventListener("click", closeMenu);
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") closeMenu();
-  });
-
-  /* ---- reveal on scroll ---- */
-  var targets = document.querySelectorAll("[data-reveal]");
-  if ("IntersectionObserver" in window && targets.length) {
-    var io = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (en) {
-          if (en.isIntersecting) {
-            en.target.classList.add("is-in");
-            io.unobserve(en.target);
-          }
-        });
-      },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.05 }
-    );
-    targets.forEach(function (t) { io.observe(t); });
+  /* ---------------------------------------------------------- reveal on scroll */
+  var revealables = [].slice.call(document.querySelectorAll("[data-reveal]"));
+  if ("IntersectionObserver" in window && !reduce) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("in");
+          io.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: "0px 0px -12% 0px", threshold: 0.08 });
+    revealables.forEach(function (el) { io.observe(el); });
   } else {
-    targets.forEach(function (t) { t.classList.add("is-in"); });
+    revealables.forEach(function (el) { el.classList.add("in"); });
   }
 
-  /* ---- sector hover peek ---- */
-  var peek = document.querySelector(".hover-peek");
-  var rows = document.querySelectorAll("[data-peek]");
-  if (peek && rows.length && window.matchMedia("(hover: hover) and (min-width: 900px)").matches) {
-    var img = peek.querySelector("img");
-    var raf = null, px = 0, py = 0;
-    rows.forEach(function (row) {
+  /* ---------------------------------------------------------- hover peek */
+  var peek = document.querySelector("[data-peek-host]");
+  if (peek && window.matchMedia("(hover: hover)").matches) {
+    var peekImg = peek.querySelector("img");
+    document.querySelectorAll("[data-peek]").forEach(function (row) {
       row.addEventListener("mouseenter", function () {
         var src = row.getAttribute("data-peek");
-        if (src && img.getAttribute("src") !== src) img.setAttribute("src", src);
+        if (!src) return;
+        peekImg.src = src;
         peek.classList.add("is-on");
       });
       row.addEventListener("mouseleave", function () { peek.classList.remove("is-on"); });
       row.addEventListener("mousemove", function (e) {
-        px = e.clientX; py = e.clientY;
-        if (raf) return;
-        raf = requestAnimationFrame(function () {
-          peek.style.left = px + "px";
-          peek.style.top = py + "px";
-          raf = null;
-        });
+        peek.style.left = e.clientX + "px";
+        peek.style.top = e.clientY + "px";
       });
     });
   }
 
-  /* ---- work filters ---- */
-  var chips = document.querySelectorAll("[data-filter]");
-  var cards = document.querySelectorAll("[data-sector]");
-  var empty = document.querySelector(".empty");
-  if (chips.length && cards.length) {
-    var apply = function (sector) {
-      var shown = 0;
-      cards.forEach(function (c) {
-        var on = sector === "all" || c.getAttribute("data-sector") === sector;
-        c.style.display = on ? "" : "none";
-        if (on) shown++;
+  /* ---------------------------------------------------------- project filter */
+  var filterBar = document.querySelector("[data-filter-bar]");
+  if (filterBar) {
+    var items = [].slice.call(document.querySelectorAll("[data-sector]"));
+    var apply = function (slug) {
+      items.forEach(function (el) {
+        var show = slug === "all" || el.getAttribute("data-sector") === slug;
+        el.style.display = show ? "" : "none";
       });
-      if (empty) empty.hidden = shown !== 0;
-      chips.forEach(function (b) {
-        b.classList.toggle("is-on", b.getAttribute("data-filter") === sector);
-        b.setAttribute("aria-pressed", b.getAttribute("data-filter") === sector ? "true" : "false");
+      [].slice.call(filterBar.querySelectorAll(".chip")).forEach(function (chip) {
+        var on = chip.getAttribute("data-filter") === slug;
+        chip.classList.toggle("is-on", on);
+        chip.setAttribute("aria-pressed", on ? "true" : "false");
       });
     };
-    chips.forEach(function (b) {
-      b.addEventListener("click", function () {
-        var s = b.getAttribute("data-filter");
-        apply(s);
-        var url = new URL(window.location.href);
-        if (s === "all") url.searchParams.delete("sector");
-        else url.searchParams.set("sector", s);
-        history.replaceState(null, "", url);
-      });
+    filterBar.addEventListener("click", function (e) {
+      var chip = e.target.closest(".chip");
+      if (!chip) return;
+      var slug = chip.getAttribute("data-filter");
+      apply(slug);
+      var url = new URL(window.location.href);
+      if (slug === "all") url.searchParams.delete("sector");
+      else url.searchParams.set("sector", slug);
+      history.replaceState(null, "", url.toString());
     });
-    var initial = new URL(window.location.href).searchParams.get("sector");
-    if (initial && document.querySelector('[data-filter="' + initial + '"]')) apply(initial);
+    var initial = new URLSearchParams(window.location.search).get("sector");
+    if (initial) apply(initial);
   }
 })();
