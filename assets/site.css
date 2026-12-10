@@ -372,6 +372,7 @@ html[dir="rtl"] .marquee__track { animation-direction: reverse; }
 .car__track {
   display: flex; gap: clamp(12px, 1.4vw, 22px); padding-inline: var(--gut);
   overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
+  scroll-padding-inline: var(--gut);
   scrollbar-width: none; cursor: grab;
 }
 .car__track::-webkit-scrollbar { display: none; }
