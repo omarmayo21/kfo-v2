@@ -825,3 +825,8 @@ html[dir="rtl"] .nextproj:hover .nextproj__arrow { transform: translateX(-4px); 
 .prow-preview.is-on { opacity: 1; }
 .prow-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
 @media (hover: none), (pointer: coarse) { .prow-preview { display: none; } }
+@media (max-width: 760px) {
+  /* aspect-ratio plus a min-height forced a 747px-wide block on a 390px screen */
+  .nextproj { aspect-ratio: auto; min-height: 0; height: 62svh; }
+  .nextproj__arrow { width: 44px; height: 44px; }
+}
