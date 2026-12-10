@@ -257,5 +257,42 @@
     var initial = new URLSearchParams(window.location.search).get("sector");
     if (initial) apply(initial);
   }
+  /* ------------------------------------------------- work index: cursor-follow preview */
+  (function () {
+    var rows = document.querySelector(".rows");
+    if (!rows) return;
+    if (!(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches)) return;
+    var box = document.createElement("div");
+    box.className = "prow-preview";
+    var im = document.createElement("img");
+    im.alt = "";
+    box.appendChild(im);
+    document.body.appendChild(box);
+    var tx = 0, ty = 0, cx = 0, cy = 0, live = false, raf = null;
+    var tick = function () {
+      cx += (tx - cx) * 0.18;
+      cy += (ty - cy) * 0.18;
+      box.style.transform = "translate3d(" + Math.round(cx + 26) + "px," + Math.round(cy - 118) + "px,0)";
+      raf = (live || Math.abs(tx - cx) > 0.4 || Math.abs(ty - cy) > 0.4) ? requestAnimationFrame(tick) : null;
+    };
+    var kick = function () { if (!raf) raf = requestAnimationFrame(tick); };
+    var enter = function (e) {
+      var src = e.currentTarget.getAttribute("data-preview");
+      if (!src) return;
+      if (im.getAttribute("src") !== src) im.setAttribute("src", src);
+      cx = tx = e.clientX; cy = ty = e.clientY;
+      live = true;
+      box.classList.add("is-on");
+      kick();
+    };
+    var move = function (e) { tx = e.clientX; ty = e.clientY; kick(); };
+    var leave = function () { live = false; box.classList.remove("is-on"); };
+    [].slice.call(rows.querySelectorAll(".prow")).forEach(function (row) {
+      row.addEventListener("mouseenter", enter);
+      row.addEventListener("mousemove", move);
+      row.addEventListener("mouseleave", leave);
+    });
+  })();
+
   } catch (e) { /* non-critical features must never break the page */ }
 })();

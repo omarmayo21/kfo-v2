@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.sanity.io">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@200;300;400;500;600&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=IBM+Plex+Sans+Arabic:wght@200;300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=23">
+<link rel="stylesheet" href="/assets/site.css?v=24">
 </head>
 <body class="lang-en ">
 <a class="skip" href="#main">Accessibility</a>
@@ -71,22 +71,31 @@
     </div>
   </div>
 </section>
-<section class="wrap" style="padding-block-end:clamp(40px,6vw,90px)">
-  <div class="plates"><figure class="plate plate--lead">
-      <img src="https://cdn.sanity.io/images/mrjotrl0/production/7e86c57236dad1bba553d0acbd642da3f0f3bdaf-1209x689.jpg?w=1900&q=82&auto=format" alt="Kingdom Hospital" loading="lazy" decoding="async">
-      <figcaption><span>Kingdom Hospital &middot; Riyadh</span><span class="mono">01</span></figcaption>
-    </figure><figure class="plate plate--half">
-      <img src="https://cdn.sanity.io/images/mrjotrl0/production/44d28511af482fbba557847bd8937ea5281d2df5-943x614.jpg?w=1900&q=82&auto=format" alt="Kingdom Hospital" loading="lazy" decoding="async">
+<section class="galwrap">
+  <div class="car gal" data-car>
+    <div class="car__track gal__track" data-car-track><figure class="gal__item">
+      <span class="gal__frame"><img src="https://cdn.sanity.io/images/mrjotrl0/production/44d28511af482fbba557847bd8937ea5281d2df5-943x614.jpg?w=1900&q=82&auto=format" alt="Kingdom Hospital" loading="lazy" decoding="async"></span>
       <figcaption><span>Kingdom Hospital &middot; Riyadh</span><span class="mono">02</span></figcaption>
-    </figure><figure class="plate plate--half">
-      <img src="https://cdn.sanity.io/images/mrjotrl0/production/d9f5e4807540b55701b170354d35d29039bb689a-943x614.jpg?w=1900&q=82&auto=format" alt="Kingdom Hospital" loading="lazy" decoding="async">
+    </figure><figure class="gal__item">
+      <span class="gal__frame"><img src="https://cdn.sanity.io/images/mrjotrl0/production/d9f5e4807540b55701b170354d35d29039bb689a-943x614.jpg?w=1900&q=82&auto=format" alt="Kingdom Hospital" loading="lazy" decoding="async"></span>
       <figcaption><span>Kingdom Hospital &middot; Riyadh</span><span class="mono">03</span></figcaption>
-    </figure><figure class="plate plate--lead">
-      <img src="https://cdn.sanity.io/images/mrjotrl0/production/23b7dd0680b6c1ec1d2300ca11b333de2e872316-1246x713.jpg?w=1900&q=82&auto=format" alt="Kingdom Hospital" loading="lazy" decoding="async">
+    </figure><figure class="gal__item">
+      <span class="gal__frame"><img src="https://cdn.sanity.io/images/mrjotrl0/production/23b7dd0680b6c1ec1d2300ca11b333de2e872316-1246x713.jpg?w=1900&q=82&auto=format" alt="Kingdom Hospital" loading="lazy" decoding="async"></span>
       <figcaption><span>Kingdom Hospital &middot; Riyadh</span><span class="mono">04</span></figcaption>
     </figure></div>
-  <div class="pager" style="margin-block-start:clamp(32px,5vw,64px)"><a href="/work/int-majesty/"><span>Previous</span><b>Majesty Hospital – Interior Design</b></a><a href="/work/int-mohammed-fagih/"><span>Next</span><b>Dr. Mohammed Fagih Hospital</b></a></div>
-</section></main><footer class="foot">
+    <button class="car__btn car__btn--prev" type="button" data-car-prev aria-label="Previous"><img class="ico" src="/assets/icons/chevron-left.svg" alt="" aria-hidden="true" width="24" height="24" decoding="async"></button>
+    <button class="car__btn car__btn--next" type="button" data-car-next aria-label="Next"><img class="ico" src="/assets/icons/chevron-right.svg" alt="" aria-hidden="true" width="24" height="24" decoding="async"></button>
+  </div>
+</section>
+<a class="nextproj" href="/work/int-mohammed-fagih/">
+  <img class="nextproj__img" src="https://cdn.sanity.io/images/mrjotrl0/production/87b3cb771153d47114ae7a676cea494dc302b6f5-1277x894.jpg?w=1600&q=82&auto=format" alt="" loading="lazy" decoding="async">
+  <span class="nextproj__inner wrap">
+    <span class="eyebrow">Next</span>
+    <span class="nextproj__title">Dr. Mohammed Fagih Hospital</span>
+    <span class="nextproj__meta">Interior &middot; Riyadh</span>
+  </span>
+  <span class="nextproj__arrow"><img class="ico" src="/assets/icons/arrow-right-light.svg" alt="" aria-hidden="true" width="24" height="24" decoding="async"></span>
+</a></main><footer class="foot">
   <div class="wrap foot__grid">
     <div class="foot__brand">
       <img src="/assets/logo-mark-light.png" alt="KFO" width="56" height="56">
@@ -117,6 +126,6 @@
     <a class="foot__top" href="#top">Back to top<img class="ico" src="/assets/icons/arrow-up-light.svg" alt="" aria-hidden="true" width="24" height="24" decoding="async"></a>
   </div>
 </footer>
-<script src="/assets/site.js?v=23" defer></script>
+<script src="/assets/site.js?v=24" defer></script>
 </body>
 </html>
