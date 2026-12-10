@@ -90,20 +90,53 @@ PROJECTS = []
 for i, p in enumerate(D["projects"], start=1):
     cat = (p.get("category") or {}).get("slug", {})
     cat_slug = cat.get("current") if isinstance(cat, dict) else cat
-    spec = []
-    seen = set()
-    for line in (p.get("body") or {}).get("en") or []:
-        if ":" in line:
-            k, v = line.split(":", 1)
-            k, v = k.strip(), v.strip()
-            if v and k.lower() not in seen:
-                seen.add(k.lower())
-                spec.append((k, v))
-    ar_labels = {}
-    for line in (p.get("body") or {}).get("ar") or []:
-        if ":" in line:
-            k, v = line.split(":", 1)
-            ar_labels[k.strip().lower()] = v.strip()
+    en_lines = [l for l in ((p.get("body") or {}).get("en") or []) if ":" in l]
+    ar_lines = [l for l in ((p.get("body") or {}).get("ar") or []) if ":" in l]
+    AR_KEY = {
+        "location": ("الموقع",),
+        "scope of work": ("نطاق العمل",),
+        "projects capacity": ("سعة المشروع", "السعة"),
+        "total built area": ("إجمالي مساحة البناء", "المساحة الإجمالية", "مساحة البناء"),
+        "land area": ("مساحة الأرض",),
+        "client": ("العميل",),
+    }
+    ar_map = {}
+    for line in ar_lines:
+        ak, av = line.split(":", 1)
+        ar_map[ak.strip()] = av.strip()
+
+    def ar_for(label):
+        for token in AR_KEY.get(label.lower(), ()):
+            for ak, av in ar_map.items():
+                if token in ak:
+                    return ak, av
+        return "", ""
+
+    pairs = []
+    for line in en_lines:
+        k, v = line.split(":", 1)
+        ak, av = ar_for(k.strip())
+        pairs.append((k.strip(), v.strip(), ak, av))
+    spec_by = {k.lower(): (k, v, ak, av) for k, v, ak, av in pairs}
+
+    def part(key, field=None, lang="en"):
+        idx = 2 if lang == "ar" else 0
+        if key in spec_by and spec_by[key][idx + 1]:
+            return spec_by[key][idx + 1]
+        if field:
+            return L(p.get(field) or {}, lang)
+        return ""
+
+    dl = {}
+    for lang in ("en", "ar"):
+        loc = part("location", "location", lang)
+        city = re.split(r"\s*[-–,]\s*", loc)[0] if loc else ""
+        scope = part("scope of work", "services", lang)
+        cap = part("projects capacity", "status", lang)
+        area = part("total built area", "area", lang)
+        parts = [x for x in (city, scope, cap or area) if x]
+        dl[lang] = parts
+
     PROJECTS.append({
         "n": i,
         "slug": p["slug"]["current"],
@@ -111,17 +144,19 @@ for i, p in enumerate(D["projects"], start=1):
         "sector": cat_slug,
         "location": p.get("location") or {},
         "client": p.get("client") or {},
-        "area": p.get("area") or {},
-        "services": p.get("services") or {},
-        "status": p.get("status") or {},
         "excerpt": p.get("excerpt") or {},
-        "spec": spec,
-        "spec_ar": ar_labels,
+        "pairs": pairs,
+        "dl": dl,
         "img": [x["u"] for x in p["img"]],
         "img_small": [x["small"] for x in p["img"]],
         "logo": p.get("logo"),
         "featured": bool(p.get("featured")),
     })
+
+
+def dline(p, lang, n=3):
+    return " &middot; ".join(p["dl"][lang][:n])
+
 
 CAT_TITLE = {c["slug"]: c["title"] for c in CATS}
 COUNT = {}
@@ -209,9 +244,9 @@ def footer(lang):
         <h4>{esc(T(lang,'footer.getInTouch','Get in Touch'))}</h4>
         <address>
           {esc(L(SITE['address'], lang))}<br>
-          <a href="{PHONE_HREF}" dir="ltr">{esc(PHONE)}</a><br>
-          <a href="{WA_HREF}" target="_blank" rel="noopener" dir="ltr">{esc(WA)}</a><br>
-          <a href="mailto:{EMAIL}">{EMAIL}</a>
+          <span style="color:rgba(236,231,221,.5)">{esc(T(lang,'footer.phoneLabel','Phone'))}</span> <a href="{PHONE_HREF}" dir="ltr">{esc(PHONE)}</a><br>
+          <span style="color:rgba(236,231,221,.5)">{esc(T(lang,'footer.whatsappLabel','WhatsApp'))}</span> <a href="{WA_HREF}" target="_blank" rel="noopener" dir="ltr">{esc(WA)}</a><br>
+          <span style="color:rgba(236,231,221,.5)">{esc(T(lang,'footer.emailLabel','Email'))}</span> <a href="mailto:{EMAIL}">{EMAIL}</a>
         </address>
       </div>
       <div>
@@ -221,7 +256,7 @@ def footer(lang):
         <ul>{quick}</ul>
       </div>
     </div>
-    <p class="foot__wordmark" aria-hidden="true">KFO</p>
+    <div class="foot__wordmark" aria-hidden="true">KFO</div>
     <div class="foot__base">
       <span>{esc(T(lang,'footer.rights',''))}</span>
       <a href="{alt_url(lang)}" hreflang="{'ar' if lang=='en' else 'en'}">{esc(T(lang,'nav.language',''))}</a>

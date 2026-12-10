@@ -1,4 +1,4 @@
-from .common import (T, L, esc, url_for, img_tag, PROJECTS, CATS, CAT_TITLE, COUNT, shell, write)
+from .common import (T, L, esc, url_for, img_tag, dline, PROJECTS, CATS, CAT_TITLE, COUNT, shell, write)
 
 
 def work_index(lang):
@@ -15,7 +15,7 @@ def work_index(lang):
     cards = []
     for i, p in enumerate(PROJECTS):
         wide = " card--wide" if i == 0 else ""
-        meta = " &middot; ".join(x for x in [L(CAT_TITLE.get(p["sector"], {}), lang), L(p["location"], lang)] if x)
+        meta = " &middot; ".join(x for x in [L(CAT_TITLE.get(p["sector"], {}), lang), dline(p, lang, 3)] if x)
         cards.append(f"""<a class="card{wide}" href="{url_for(lang,'project',p['slug'])}" data-sector="{p['sector']}">
       <div class="card__frame">{img_tag(p['img'][0], esc(L(p['title'],lang)), '(min-width:860px) 50vw, 100vw')}</div>
       <div class="card__cap">
@@ -51,19 +51,20 @@ def b(u):
 
 
 def spec_rows(lang, p):
+    idx = 2 if lang == "ar" else 0
     rows = []
-    for k, v in p["spec"]:
-        if lang == "ar":
-            v = p["spec_ar"].get(k.lower(), v)
-            label = p["spec_ar"].get(k.lower() + "__label", k)
-        else:
-            label = k
-        rows.append((label, v))
+    for pair in p["pairs"]:
+        label, value = pair[idx], pair[idx + 1]
+        if not value:
+            label, value = pair[0], pair[1]
+        if value:
+            rows.append((label, value))
     return rows
 
 
 def project(lang, p):
     sector = L(CAT_TITLE.get(p["sector"], {}), lang)
+    city = dline(p, lang, 1).replace(" &middot; ", "") or L(p["location"], lang)
     rows = spec_rows(lang, p)
     spech = "".join(f"<div><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>" for k, v in rows)
     over = " &middot; ".join(x for x in [sector, L(p["location"], lang)] if x)
@@ -76,11 +77,11 @@ def project(lang, p):
     chunk = 0
     while i < len(rest):
         if chunk % 3 == 0:
-            plates.append(f'<figure><img src="{b(rest[i])}?w=1800&q=82&auto=format" alt="{esc(L(p["title"],lang))} {i+2}" loading="lazy" decoding="async"></figure>')
+            plates.append(f'<figure><img src="{b(rest[i])}?w=1800&q=82&auto=format" alt="{esc(L(p["title"],lang))}" loading="lazy" decoding="async"><figcaption><span>{esc(L(p["title"],lang))} &middot; {esc(city)}</span><span class="mono">{i+2:02d}</span></figcaption></figure>')
             i += 1
         else:
             pair = rest[i:i + 2]
-            inner = "".join(f'<figure><img src="{b(u)}?w=1100&q=80&auto=format" alt="{esc(L(p["title"],lang))} {i+j+2}" loading="lazy" decoding="async"></figure>' for j, u in enumerate(pair))
+            inner = "".join(f'<figure><img src="{b(u)}?w=1100&q=80&auto=format" alt="{esc(L(p["title"],lang))}" loading="lazy" decoding="async"><figcaption><span>{esc(L(p["title"],lang))} &middot; {esc(city)}</span><span class="mono">{i+j+2:02d}</span></figcaption></figure>' for j, u in enumerate(pair))
             plates.append(f'<div class="plates--pair">{inner}</div>')
             i += len(pair)
         chunk += 1
@@ -99,10 +100,13 @@ def project(lang, p):
   <dl class="spec">{spech}</dl>
 </section>
 <section class="wrap" style="padding-block-end:clamp(20px,3vw,32px)">
-  <figure class="lead-plate"><img src="{b(lead)}?w=1900&q=84&auto=format" alt="{esc(L(p['title'],lang))}" fetchpriority="high" decoding="async"></figure>
+  <figure class="lead-plate"><img src="{b(lead)}?w=1900&q=84&auto=format" alt="{esc(L(p['title'],lang))}" fetchpriority="high" decoding="async">
+    <figcaption><span>{esc(L(p['title'],lang))} &middot; {esc(city)}</span><span class="mono">01</span></figcaption>
+  </figure>
 </section>
 <section class="wrap section--tight">
   <div class="plates">{''.join(plates)}</div>
+  <p class="archive-note">{esc('Project images from the KFO archive.' if lang=='en' else 'صور المشروع من أرشيف مكتب خالد الفقيه.')}</p>
 </section>
 <section class="wrap" style="padding-block-end:clamp(56px,8vw,110px)">
   <nav class="pj-nav" aria-label="Project navigation">

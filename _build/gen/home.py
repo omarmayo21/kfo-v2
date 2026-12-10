@@ -1,4 +1,4 @@
-from .common import (T, L, esc, url_for, img_tag, PROJECTS, CATS, CAT_TITLE, COUNT, STATS,
+from .common import (T, L, esc, url_for, img_tag, dline, PROJECTS, CATS, CAT_TITLE, COUNT, STATS, TEAM,
                      CLIENTS, SERVICES, FEATURED, HERO, SITE, PDF, WA_HREF, PHONE_HREF, EMAIL, shell, write)
 
 
@@ -29,6 +29,7 @@ def hero(lang):
     <h1 class="display d1 hero__title">{title}</h1>
     <div style="display:grid;gap:clamp(22px,3.4vw,40px)">
       <p class="hero__tag">{esc(tag)}</p>
+      <p class="hero__cap">Majesty Hospital &middot; Riyadh, KSA</p>
       <div class="hero__bar">
         {stats}
         <a class="hero__cue" href="#practice"><i></i>{esc(T(lang,'hero.scroll','Scroll'))}</a>
@@ -104,8 +105,8 @@ def sectors(lang):
 def featured(lang):
     cards = []
     for idx, p in enumerate(FEATURED):
-        wide = " card--wide" if idx == 0 else ""
-        meta = " &middot; ".join(x for x in [L(CAT_TITLE.get(p["sector"], {}), lang), L(p["location"], lang)] if x)
+        wide = " card--wide" if idx in (0, len(FEATURED) - 1) else ""
+        meta = " &middot; ".join(x for x in [L(CAT_TITLE.get(p["sector"], {}), lang), dline(p, lang, 3)] if x)
         cards.append(f"""<a class="card{wide}" href="{url_for(lang,'project',p['slug'])}" data-reveal>
       <div class="card__frame">{img_tag(p['img'][0], L(p['title'],lang), '(min-width:860px) 50vw, 100vw')}</div>
       <div class="card__cap">
@@ -145,6 +146,31 @@ def services_teaser(lang):
 </section>"""
 
 
+def people(lang):
+    V = lambda k, f: T(lang, f"pages.about.values.{k}.{f}", "")
+    values = "".join(
+        f'<div class="principle"><h3>{esc(V(k, "title"))}</h3><p>{esc(V(k, "text"))}</p></div>'
+        for k in ("teamwork", "client", "knowledge")
+    )
+    team = "".join(
+        f'<div class="team__row"><span class="mono">{i:02d}</span><span>{esc(t["name"])}</span><span>{esc(t["role"])}</span></div>'
+        for i, t in enumerate(TEAM, start=1)
+    )
+    return f"""<section class="section wrap" id="practice-people">
+  <div class="section-head" data-reveal>
+    <div style="display:grid;gap:14px">
+      <p class="eyebrow">{esc(T(lang,'pages.about.valuesLabel','Our values'))}</p>
+      <h2 class="display d2">{esc(T(lang,'pages.about.valuesHeading','What we stand for'))}</h2>
+    </div>
+    <a class="btn btn--ink" href="{url_for(lang,'studio')}">{esc(T(lang,'about.continueReading','Continue reading'))}</a>
+  </div>
+  <div class="statement">
+    <div class="principles" style="grid-template-columns:1fr">{values}</div>
+    <div class="team">{team}</div>
+  </div>
+</section>"""
+
+
 def clients(lang):
     logos = "".join(
         f'<a href="{url_for(lang,"studio")}#clients" aria-label="{esc(T(lang,"clients.logoAlt","Client logo").replace("{n}", str(i)))}">'
@@ -165,7 +191,7 @@ def clients(lang):
 
 def cta(lang):
     return f"""<section class="cta">
-  <div class="cta__bg">{img_tag('https://cdn.sanity.io/images/mrjotrl0/production/b85fbb816595264b64b8f4fb0aed11f1ddf6f62f-1200x1801.jpg', '', '100vw')}</div>
+  <div class="cta__bg"><img src="/assets/cta.jpg" alt="" loading="lazy" decoding="async"></div>
   <div class="wrap cta__inner" data-reveal>
     <p class="eyebrow" style="color:rgba(236,231,221,.6)">{esc(T(lang,'cta.label',''))}</p>
     <h2 class="display d2">{esc(T(lang,'cta.heading',''))}</h2>
@@ -177,6 +203,6 @@ def cta(lang):
 def build(lang):
     title = T(lang, "meta.home.title", "") or L(SITE["name"], lang)
     desc = T(lang, "meta.home.description", "")
-    body = hero(lang) + statement(lang) + numbers(lang) + sectors(lang) + featured(lang) + services_teaser(lang) + clients(lang) + cta(lang)
+    body = hero(lang) + statement(lang) + numbers(lang) + sectors(lang) + featured(lang) + services_teaser(lang) + people(lang) + clients(lang) + cta(lang)
     path = "index.html" if lang == "en" else "ar/index.html"
     write(lang, "home", path, shell(lang, "home", title, desc, body, on_hero=True))
