@@ -29,12 +29,9 @@ def index_page(lang):
       <span class="prow__arrow">{icon('arrow-up-right', 'ico')}</span>
     </a>""")
 
-    hero = ""
-    for p in PROJECTS:
-        if p["cat"] == "healthcare" and len(p["images"]) >= 4:
-            hero = p["images"][0]
-            break
-    hero = hero or _hero_image(PROJECTS[0])
+    # clean architectural render, no other company's branding in the image
+    _p = next(p for p in PROJECTS if p["slug"] == "al-majmaah-commercial-center")
+    hero = _p["images"][1]
 
     body = f"""<section class="phead">
   <div class="phead__media"><img src="{hero}" alt="" fetchpriority="high" decoding="async"></div>

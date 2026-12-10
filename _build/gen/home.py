@@ -74,10 +74,14 @@ def sectors(lang):
 
 def featured(lang):
     picks = [p for p in PROJECTS if p["featured"]]
+    # Dallah Al Nakheel Medical Complex only has images with Dallah Hospital signage
+    # burned into the render, so the card uses a clean Hawtat Sudair exterior instead.
+    picks = [p for p in picks if p["slug"] != "dallah-al-nakheel-medical-complex"]
+    picks.append(next(p for p in PROJECTS if p["slug"] == "hawtat-sudair-hospital-main-building-expansion"))
     if len(picks) < 3:
         rest = sorted([p for p in PROJECTS if p not in picks], key=lambda p: -len(p["images"]))
-        picks += rest[: 3 - len(picks)]
-    picks = picks[:3]
+        picks += rest[: 6 - len(picks)]
+    picks = picks[:6]
     cards = []
     for i, p in enumerate(picks, start=1):
         data = " &middot; ".join(esc(x) for x in dataline(p, lang, True))
