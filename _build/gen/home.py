@@ -113,7 +113,7 @@ def featured(lang):
         <span class="card__num mono">{p['n']:02d}</span>
         <h3 class="card__title">{esc(L(p['title'],lang))}</h3>
         <span></span>
-        <span class="card__meta">{meta}</span>
+        <span class="card__meta"><bdi>{meta}</bdi></span>
       </div>
     </a>""")
     return f"""<section class="section wrap" id="work">

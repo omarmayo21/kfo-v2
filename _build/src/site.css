@@ -991,8 +991,6 @@ html[lang="ar"] .lead-plate figcaption { letter-spacing: 0; text-transform: none
   .phead__split { grid-template-columns: 1fr; align-items: start; gap: 18px; }
 }
 
-.spec dd,
-.contact-item dd,
 .plates figcaption span,
 .lead-plate figcaption span,
 .card__meta,

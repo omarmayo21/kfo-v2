@@ -22,7 +22,7 @@ def work_index(lang):
         <span class="card__num mono">{p['n']:02d}</span>
         <h2 class="card__title">{esc(L(p['title'],lang))}</h2>
         <span></span>
-        <span class="card__meta">{meta}</span>
+        <span class="card__meta"><bdi>{meta}</bdi></span>
       </div>
     </a>""")
 
@@ -65,7 +65,7 @@ def project(lang, p):
     sector = L(CAT_TITLE.get(p["sector"], {}), lang)
     city = dline(p, lang, 1).replace(" &middot; ", "") or L(p["location"], lang)
     rows = spec_rows(lang, p)
-    spech = "".join(f"<div><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>" for k, v in rows)
+    spech = "".join(f"<div><dt>{esc(k)}</dt><dd><bdi>{esc(v)}</bdi></dd></div>" for k, v in rows)
     from .common import norm
     over = " &middot; ".join(x for x in [sector, norm(L(p["location"], lang))] if x)
 
