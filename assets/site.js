@@ -118,7 +118,7 @@
     if (!track) return;
     var prev = car.querySelector("[data-car-prev]");
     var next = car.querySelector("[data-car-next]");
-    var slides = [].slice.call(track.querySelectorAll(".slide"));
+    var slides = [].slice.call(track.children);
     var gap = function () {
       var g = parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap || "0");
       return isNaN(g) ? 0 : g;
@@ -128,10 +128,9 @@
     };
     var edges = function () {
       if (!slides.length) return { start: true, end: true };
-      var tr = track.getBoundingClientRect();
-      var first = slides[0].getBoundingClientRect();
-      var last = slides[slides.length - 1].getBoundingClientRect();
-      return { start: first.left >= tr.left - 2, end: last.right <= tr.right + 2 };
+      var max = track.scrollWidth - track.clientWidth;
+      var pos = Math.abs(track.scrollLeft);
+      return { start: pos <= 2, end: pos >= max - 2 };
     };
     var sync = function () {
       var e = edges();
@@ -182,6 +181,35 @@
       if (moved > 6) { e.preventDefault(); e.stopPropagation(); }
     }, true);
     sync();
+  });
+
+  /* ---------------------------------------------------------- slider dots */
+  [].slice.call(document.querySelectorAll("[data-car]")).forEach(function (car) {
+    var track = car.querySelector("[data-car-track]");
+    var dots = car.querySelector("[data-car-dots]");
+    if (!track || !dots) return;
+    var slides = [].slice.call(track.children);
+    var btns = [].slice.call(dots.querySelectorAll("button"));
+    if (!slides.length || !btns.length) return;
+    var paint = function () {
+      var tr = track.getBoundingClientRect(), best = 0, bestD = Infinity;
+      slides.forEach(function (s, i) {
+        var d = Math.abs(s.getBoundingClientRect().left - tr.left);
+        if (d < bestD) { bestD = d; best = i; }
+      });
+      btns.forEach(function (b, i) { b.classList.toggle("is-on", i === best); });
+    };
+    btns.forEach(function (b, i) {
+      b.addEventListener("click", function () {
+        var s = slides[i];
+        if (!s) return;
+        var tr = track.getBoundingClientRect();
+        track.scrollTo({ left: track.scrollLeft + (s.getBoundingClientRect().left - tr.left), behavior: reduce ? "auto" : "smooth" });
+      });
+    });
+    track.addEventListener("scroll", paint, { passive: true });
+    window.addEventListener("resize", paint);
+    paint();
   });
 
   /* ---------------------------------------------------------- project filter */
