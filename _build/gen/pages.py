@@ -34,9 +34,11 @@ def studio(lang):
         for i, c in enumerate(CLIENTS, start=1)
     )
     body = f"""<section class="phead wrap">
-  <div style="display:grid;gap:16px;max-width:52ch">
-    <p class="eyebrow">{esc(A('storyLabel','Our story'))}</p>
-    <h1 class="display d1">{esc(A('storyHeading','A practice built on precision and trust'))}</h1>
+  <div class="phead__split">
+    <div style="display:grid;gap:16px">
+      <p class="eyebrow">{esc(A('storyLabel','Our story'))}</p>
+      <h1 class="display d1">{esc(A('storyHeading','A practice built on precision and trust'))}</h1>
+    </div>
     <p class="lede">{esc(A('story1',''))}</p>
   </div>
 </section>
@@ -109,9 +111,11 @@ def services(lang):
     steps = "".join(f"""<div class="step" data-reveal><span class="step__num mono">{esc(p['number'])}</span>
       <h3 class="step__title">{esc(L(p['title'],lang))}</h3><p>{esc(L(p['description'],lang))}</p></div>""" for p in PROCESS)
     body = f"""<section class="phead wrap">
-  <div style="display:grid;gap:16px;max-width:56ch">
-    <p class="eyebrow">{esc(S('label','Our services'))}</p>
-    <h1 class="display d1">{esc(S('heading','Engineering consultancy, end to end'))}</h1>
+  <div class="phead__split">
+    <div style="display:grid;gap:16px">
+      <p class="eyebrow">{esc(S('label','Our services'))}</p>
+      <h1 class="display d1">{esc(S('heading','Engineering consultancy, end to end'))}</h1>
+    </div>
     <p class="lede">{esc(S('text',''))}</p>
   </div>
 </section>
@@ -149,9 +153,11 @@ def contact(lang):
     grid = "".join(f"<div class='contact-item'><dt>{esc(k)}</dt><dd>{v}</dd></div>" for k, v in items)
     socials = "".join(f'<li><a href="{esc(s["href"])}" target="_blank" rel="noopener">{esc(s["label"])}</a></li>' for s in SITE["socials"])
     body = f"""<section class="phead wrap">
-  <div style="display:grid;gap:16px;max-width:44ch">
-    <p class="eyebrow">{esc(T(lang,'nav.contact','Contact'))}</p>
-    <h1 class="display d1">{esc('Let us design your next project' if lang=='en' else 'لنصمم مشروعك القادم')}</h1>
+  <div class="phead__split">
+    <div style="display:grid;gap:16px">
+      <p class="eyebrow">{esc(T(lang,'nav.contact','Contact'))}</p>
+      <h1 class="display d1">{esc('Let us design your next project' if lang=='en' else 'لنصمم مشروعك القادم')}</h1>
+    </div>
     <p class="lede">{esc(T(lang,'services.ctaHeading',''))}</p>
   </div>
 </section>

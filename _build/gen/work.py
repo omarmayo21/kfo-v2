@@ -34,7 +34,7 @@ def work_index(lang):
     </div>
     <p class="phead__count">{len(PROJECTS)} {esc('projects' if lang=='en' else 'مشروعاً')}</p>
   </div>
-  <p class="lede" style="max-width:56ch;margin-block-start:18px">{esc(text)}</p>
+  <p class="lede" style="max-width:56ch;margin-block-start:clamp(16px,2vw,24px)">{esc(text)}</p>
   <div class="filters" style="margin-block-start:clamp(24px,3.4vw,44px)" role="group" aria-label="{esc(T(lang,'projects.filterLabel','Filter projects by category'))}">{''.join(chips)}</div>
 </section>
 <section class="wrap" style="padding-block-end:clamp(56px,8vw,120px)">
