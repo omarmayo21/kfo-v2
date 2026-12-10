@@ -105,7 +105,7 @@ def services_page(lang):
       <p class="svc__desc">{esc(p['desc'].get(lang, ''))}</p>
     </div>""")
 
-    body = (_phead(lang, SITE["hero_alt"],
+    body = (_phead(lang, SITE["about_image"],
                    c("pages.services.label", lang, "Our services"),
                    c("pages.services.heading", lang, "Services"),
                    c("pages.services.text", lang, ""))
@@ -153,7 +153,6 @@ def contact_page(lang):
       <span class="cblock__value">{esc(hours)}</span>
     </div>"""
 
-    map_img = SITE["map_image"] or SITE["about_image"]
     body = (_phead(lang, SITE["hero"], "",
                    c("pages.contact.heading", lang, "Contact"), c("pages.contact.text", lang, ""))
             + f"""<section class="section wrap">
@@ -166,8 +165,8 @@ def contact_page(lang):
       </a>
     </div>
     <div data-reveal>
-      <figure class="map"><img src="{map_img}" alt="" loading="lazy" decoding="async"></figure>
-      <p class="muted" style="margin-block-start:16px;font-size:14px">{esc(SITE['address'][lang])} &middot; {esc(SITE['city'][lang])}</p>
+      <h2 class="h3" style="margin-block-end:10px">{esc(c('pages.contact.visitHeading', lang, 'Visit us'))}</h2>
+      <p style="max-width:34ch">{esc(SITE['address'][lang])} &middot; {esc(SITE['city'][lang])}</p>
       <a class="btn btn--outline" style="margin-block-start:18px" href="https://maps.google.com/?q={esc(SITE['address']['en'])}" target="_blank" rel="noopener">
         {icon('map-pin', 'ico')}{esc('Open in Maps' if lang == 'en' else 'افتح في الخرائط')}
       </a>
