@@ -210,7 +210,7 @@ def section_head(lang, label, heading, text="", link=None, link_text=""):
     tx = f'<p class="shead__text">{esc(text)}</p>' if text else ""
     return f"""<div class="shead" data-reveal>
   <div class="shead__main">
-    <p class="eyebrow">{esc(label)}</p>
+    {f'<p class="eyebrow">{esc(label)}</p>' if label else ''}
     <h2 class="h2">{esc(heading)}</h2>
     {tx}
   </div>

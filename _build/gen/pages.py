@@ -7,7 +7,7 @@ def _phead(lang, image, eyebrow, title, lede="", meta=""):
     return f"""<section class="phead">
   <div class="phead__media"><img src="{image}" alt="" fetchpriority="high" decoding="async"></div>
   <div class="phead__inner wrap">
-    <p class="eyebrow">{esc(eyebrow)}</p>
+    {f'<p class="eyebrow">{esc(eyebrow)}</p>' if eyebrow else ''}
     <h1 class="phead__title">{esc(title)}</h1>
     {f'<p class="phead__lede">{esc(lede)}</p>' if lede else ''}
     {meta}
@@ -71,7 +71,7 @@ def studio_page(lang):
 </section>"""
 
     clients = f"""<section class="section wrap">
-  {section_head(lang, c('clients.label', lang, 'Clients'), c('clients.title', lang, 'Our clients'))}
+  {section_head(lang, '', c('clients.title', lang, 'Our clients'))}
   <div class="logos">{''.join(f'<div class="logos__cell"><img src="{cl["logo"]}" alt="" loading="lazy" decoding="async"></div>' for cl in CLIENTS)}</div>
 </section>"""
 
@@ -154,7 +154,7 @@ def contact_page(lang):
     </div>"""
 
     map_img = SITE["map_image"] or SITE["about_image"]
-    body = (_phead(lang, SITE["hero"], c("pages.contact.label", lang, "Contact"),
+    body = (_phead(lang, SITE["hero"], "",
                    c("pages.contact.heading", lang, "Contact"), c("pages.contact.text", lang, ""))
             + f"""<section class="section wrap">
   <div class="contact-grid">

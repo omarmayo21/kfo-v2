@@ -147,7 +147,7 @@ def clients(lang):
     cells = "".join(f'<div class="logos__cell"><img src="{cl["logo"]}" alt="" loading="lazy" decoding="async"></div>'
                     for cl in CLIENTS)
     return f"""<section class="section wrap" id="clients">
-  {section_head(lang, c('clients.label', lang, 'Clients'), c('clients.title', lang, 'Our Clients'), c('clients.text', lang, ''))}
+  {section_head(lang, '', c('clients.title', lang, 'Our Clients'), c('clients.text', lang, ''))}
   <div class="logos" data-reveal>{cells}</div>
 </section>"""
 

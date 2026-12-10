@@ -102,7 +102,7 @@ body.lang-ar .btn { letter-spacing: .02em; font-size: 13px; text-transform: none
   width: clamp(150px, 26vw, 280px); height: auto;
   animation: markIn 1.15s cubic-bezier(.22, .8, .2, 1) both;
 }
-.intro__bar { display: block; width: clamp(120px, 18vw, 200px); height: 1px; background: rgba(242, 239, 232, .22); overflow: hidden; }
+.intro__bar { display: block; width: clamp(140px, 20vw, 220px); height: 2px; background: rgba(242, 239, 232, .28); overflow: hidden; }
 .intro__bar i { display: block; height: 100%; width: 100%; background: var(--cream); transform: scaleX(0); transform-origin: left; animation: barIn 1.5s .25s cubic-bezier(.5, 0, .2, 1) both; }
 html[dir="rtl"] .intro__bar i { transform-origin: right; }
 .intro__word {

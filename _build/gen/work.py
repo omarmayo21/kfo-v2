@@ -39,7 +39,6 @@ def index_page(lang):
     body = f"""<section class="phead">
   <div class="phead__media"><img src="{hero}" alt="" fetchpriority="high" decoding="async"></div>
   <div class="phead__inner wrap">
-    <p class="eyebrow">{esc(c('pages.projects.label', lang, 'Our projects'))}</p>
     <h1 class="phead__title">{esc(c('pages.projects.heading', lang, 'Projects'))}</h1>
     <p class="phead__lede">{esc(c('pages.projects.text', lang, ''))}</p>
     <div class="phead__meta"><span>{len(PROJECTS)} {esc('projects' if lang == 'en' else 'مشروعاً')}</span><span>{len(CATS)} {esc('sectors' if lang == 'en' else 'قطاعات')}</span></div>
@@ -84,7 +83,7 @@ def project_page(lang, p, prev_p, next_p):
         if value:
             specs.append(f'<div><dt>{esc(c(label_key, lang))}</dt><dd><bdi>{esc(value)}</bdi></dd></div>')
 
-    meta = [p["cat_title"].get(lang, "")] + dataline(p, lang)[1:]
+    meta = dataline(p, lang)   # the sector already sits in the eyebrow above
     meta_html = "".join(f"<span>{esc(x)}</span>" for x in meta if x)
 
     pager = ""
