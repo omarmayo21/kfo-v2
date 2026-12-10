@@ -112,105 +112,118 @@
     frame();
   }
 
-  /* ---------------------------------------------------------- featured projects carousel */
-  [].slice.call(document.querySelectorAll("[data-car]")).forEach(function (car) {
-    var track = car.querySelector("[data-car-track]");
-    if (!track) return;
-    var prev = car.querySelector("[data-car-prev]");
-    var next = car.querySelector("[data-car-next]");
-    var slides = [].slice.call(track.children);
-    var gap = function () {
-      var g = parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap || "0");
-      return isNaN(g) ? 0 : g;
-    };
-    var stepWidth = function () {
-      return slides.length ? slides[0].getBoundingClientRect().width + gap() : track.clientWidth * 0.8;
-    };
-    var edges = function () {
-      if (!slides.length) return { start: true, end: true };
+  /* ---------------------------------------------------------- sliders (self-contained, guarded) */
+  (function () {
+    var ease = function (t) { return t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t; };
+    var scrollTo = function (track, to) {
       var max = track.scrollWidth - track.clientWidth;
-      var pos = Math.abs(track.scrollLeft);
-      return { start: pos <= 2, end: pos >= max - 2 };
+      to = Math.max(0, Math.min(max, to));
+      if (reduce) { track.scrollLeft = to; return; }
+      var from = track.scrollLeft, dist = to - from, start = null, dur = 420;
+      if (Math.abs(dist) < 1) return;
+      if (track.__raf) cancelAnimationFrame(track.__raf);
+      var step = function (ts) {
+        if (start === null) start = ts;
+        var p = Math.min(1, (ts - start) / dur);
+        track.scrollLeft = from + dist * ease(p);
+        if (p < 1) track.__raf = requestAnimationFrame(step); else track.__raf = null;
+      };
+      track.__raf = requestAnimationFrame(step);
     };
-    var sync = function () {
-      var e = edges();
-      if (prev) prev.disabled = e.start;
-      if (next) next.disabled = e.end;
-    };
-    if (prev) prev.addEventListener("click", function () {
-      track.scrollBy({ left: -stepWidth() * (rtl ? -1 : 1), behavior: reduce ? "auto" : "smooth" });
-    });
-    if (next) next.addEventListener("click", function () {
-      track.scrollBy({ left: stepWidth() * (rtl ? -1 : 1), behavior: reduce ? "auto" : "smooth" });
-    });
-    track.addEventListener("scroll", sync, { passive: true });
-    window.addEventListener("resize", sync);
 
-    var down = false, startX = 0, startLeft = 0, moved = 0;
-    track.addEventListener("pointerdown", function (e) {
-      if (e.pointerType === "mouse" && e.button !== 0) return;
-      down = true; moved = 0;
-      startX = e.clientX;
-      startLeft = track.scrollLeft;
-      track.classList.add("is-dragging");
-    });
-    track.addEventListener("pointermove", function (e) {
-      if (!down) return;
-      var dx = e.clientX - startX;
-      moved = Math.max(moved, Math.abs(dx));
-      if (moved > 4) track.scrollLeft = startLeft - dx * (rtl ? -1 : 1);
-    });
-    var snap = function () {
-      if (!down) return;
-      down = false;
-      track.classList.remove("is-dragging");
-      if (moved < 6 || !slides.length) return;
-      var tr = track.getBoundingClientRect();
-      var best = slides[0], bestD = Infinity;
-      slides.forEach(function (s) {
-        var d = Math.abs(s.getBoundingClientRect().left - tr.left);
-        if (d < bestD) { bestD = d; best = s; }
-      });
-      var target = track.scrollLeft + (best.getBoundingClientRect().left - tr.left);
-      track.scrollTo({ left: target, behavior: reduce ? "auto" : "smooth" });
-    };
-    track.addEventListener("pointerup", snap);
-    track.addEventListener("pointercancel", snap);
-    track.addEventListener("pointerleave", snap);
-    track.addEventListener("click", function (e) {
-      if (moved > 6) { e.preventDefault(); e.stopPropagation(); }
-    }, true);
-    sync();
-  });
+    [].slice.call(document.querySelectorAll("[data-car]")).forEach(function (car) {
+      try {
+        var track = car.querySelector("[data-car-track]");
+        if (!track) return;
+        var prev = car.querySelector("[data-car-prev]");
+        var next = car.querySelector("[data-car-next]");
+        var dots = car.querySelector("[data-car-dots]");
+        var dotBtns = dots ? [].slice.call(dots.querySelectorAll("button")) : [];
 
-  /* ---------------------------------------------------------- slider dots */
-  [].slice.call(document.querySelectorAll("[data-car]")).forEach(function (car) {
-    var track = car.querySelector("[data-car-track]");
-    var dots = car.querySelector("[data-car-dots]");
-    if (!track || !dots) return;
-    var slides = [].slice.call(track.children);
-    var btns = [].slice.call(dots.querySelectorAll("button"));
-    if (!slides.length || !btns.length) return;
-    var paint = function () {
-      var tr = track.getBoundingClientRect(), best = 0, bestD = Infinity;
-      slides.forEach(function (s, i) {
-        var d = Math.abs(s.getBoundingClientRect().left - tr.left);
-        if (d < bestD) { bestD = d; best = i; }
-      });
-      btns.forEach(function (b, i) { b.classList.toggle("is-on", i === best); });
-    };
-    btns.forEach(function (b, i) {
-      b.addEventListener("click", function () {
-        var s = slides[i];
-        if (!s) return;
-        var tr = track.getBoundingClientRect();
-        track.scrollTo({ left: track.scrollLeft + (s.getBoundingClientRect().left - tr.left), behavior: reduce ? "auto" : "smooth" });
-      });
+        var slides = function () { return [].slice.call(track.children); };
+        var gap = function () {
+          var g = parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap || "0");
+          return isNaN(g) ? 0 : g;
+        };
+        var stepWidth = function () {
+          var s = slides()[0];
+          return s ? s.getBoundingClientRect().width + gap() : Math.round(track.clientWidth * 0.8);
+        };
+        var maxScroll = function () { return track.scrollWidth - track.clientWidth; };
+        var overflows = function () { return maxScroll() > 4; };
+        var nearest = function () {
+          var tr = track.getBoundingClientRect(), best = 0, bestD = Infinity;
+          slides().forEach(function (s, i) {
+            var d = Math.abs(s.getBoundingClientRect().left - tr.left);
+            if (d < bestD) { bestD = d; best = i; }
+          });
+          return best;
+        };
+        var sync = function () {
+          var over = overflows();
+          if (prev) { prev.style.display = over ? "" : "none"; prev.disabled = !over || Math.abs(track.scrollLeft) <= 2; }
+          if (next) { next.style.display = over ? "" : "none"; next.disabled = !over || track.scrollLeft >= maxScroll() - 2; }
+          if (dotBtns.length) {
+            var k = nearest();
+            dotBtns.forEach(function (b, i) { b.classList.toggle("is-on", i === k); });
+          }
+        };
+
+        if (prev) prev.addEventListener("click", function (e) { e.preventDefault(); scrollTo(track, track.scrollLeft - stepWidth()); });
+        if (next) next.addEventListener("click", function (e) { e.preventDefault(); scrollTo(track, track.scrollLeft + stepWidth()); });
+        dotBtns.forEach(function (b, i) {
+          b.addEventListener("click", function (e) {
+            e.preventDefault();
+            var s = slides()[i];
+            if (!s) return;
+            var tr = track.getBoundingClientRect();
+            scrollTo(track, track.scrollLeft + (s.getBoundingClientRect().left - tr.left));
+          });
+        });
+
+        /* drag: pointer events where they exist, touch + mouse otherwise */
+        var down = false, startX = 0, startLeft = 0, moved = 0;
+        var begin = function (x) { down = true; moved = 0; startX = x; startLeft = track.scrollLeft; track.classList.add("is-dragging"); };
+        var move = function (x) {
+          if (!down) return;
+          var dx = x - startX;
+          moved = Math.max(moved, Math.abs(dx));
+          if (moved > 3) track.scrollLeft = startLeft - dx * (rtl ? -1 : 1);
+        };
+        var end = function () {
+          if (!down) return;
+          down = false;
+          track.classList.remove("is-dragging");
+          if (moved < 6) return;
+          var s = slides()[nearest()];
+          if (!s) return;
+          var tr = track.getBoundingClientRect();
+          scrollTo(track, track.scrollLeft + (s.getBoundingClientRect().left - tr.left));
+        };
+        if (window.PointerEvent) {
+          track.addEventListener("pointerdown", function (e) { if (e.pointerType === "mouse" && e.button !== 0) return; begin(e.clientX); });
+          track.addEventListener("pointermove", function (e) { move(e.clientX); });
+          track.addEventListener("pointerup", end);
+          track.addEventListener("pointercancel", end);
+          track.addEventListener("pointerleave", end);
+        } else {
+          track.addEventListener("touchstart", function (e) { if (e.touches[0]) begin(e.touches[0].clientX); }, { passive: true });
+          track.addEventListener("touchmove", function (e) { if (e.touches[0]) move(e.touches[0].clientX); }, { passive: true });
+          track.addEventListener("touchend", end);
+          track.addEventListener("mousedown", function (e) { if (e.button === 0) begin(e.clientX); });
+          track.addEventListener("mousemove", function (e) { move(e.clientX); });
+          track.addEventListener("mouseup", end);
+          track.addEventListener("mouseleave", end);
+        }
+        track.addEventListener("click", function (e) { if (moved > 6) { e.preventDefault(); e.stopPropagation(); } }, true);
+
+        track.addEventListener("scroll", sync, { passive: true });
+        window.addEventListener("resize", sync);
+        window.addEventListener("load", sync);
+        sync();
+      } catch (err) { /* one broken slider must never stop the rest of the page */ }
     });
-    track.addEventListener("scroll", paint, { passive: true });
-    window.addEventListener("resize", paint);
-    paint();
-  });
+  })();
 
   /* ---------------------------------------------------------- project filter */
   var filterBar = document.querySelector("[data-filter-bar]");

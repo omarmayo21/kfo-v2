@@ -256,7 +256,7 @@ html[dir="rtl"] .intro__bar i { transform-origin: right; }
 .tiles { padding-block: 0; }
 .tiles__track {
   display: flex; gap: clamp(16px, 1.7vw, 24px);
-  overflow-x: auto; scroll-behavior: smooth;
+  overflow-x: auto;
   scrollbar-width: none; cursor: grab;
 }
 .tiles__track::-webkit-scrollbar { display: none; }
@@ -320,7 +320,7 @@ html[dir="rtl"] .intro__bar i { transform-origin: right; }
 .sectors__car { position: relative; }
 .sectors__track {
   display: flex; gap: clamp(14px, 1.5vw, 22px);
-  overflow-x: auto; scroll-behavior: smooth;
+  overflow-x: auto;
   scrollbar-width: none; cursor: grab;
 }
 .sectors__track::-webkit-scrollbar { display: none; }
@@ -499,7 +499,7 @@ html[dir="rtl"] .marquee__track { animation-direction: reverse; }
 .car { position: relative; }
 .car__track {
   display: flex; gap: clamp(12px, 1.4vw, 22px);
-  overflow-x: auto; scroll-behavior: smooth;
+  overflow-x: auto;
   scrollbar-width: none; cursor: grab;
 }
 .car__track::-webkit-scrollbar { display: none; }
