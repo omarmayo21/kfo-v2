@@ -41,6 +41,8 @@
         var next = car.querySelector("[data-car-next]");
         var dots = car.querySelector("[data-car-dots]");
         var dotBtns = dots ? [].slice.call(dots.querySelectorAll("button")) : [];
+        /* the tiles and the sectors bands glide; the featured band still steps */
+        var glides = function () { return /(tiles|sectors)__track/.test(track.className); };
 
         /* seamless loop: the slides are cloned once so the track is two identical runs.
            Every position has a twin half a track away, which makes the wrap invisible in
@@ -94,7 +96,7 @@
           return parseFloat(getComputedStyle(track.children[0]).marginInlineStart) || 0;
         };
         var snapNearest = function () {
-          if (!cloned || down || !track.classList.contains("tiles__track")) return;
+          if (!cloned || down || !glides()) return;
           var s = slides()[nearest()];
           if (!s) return;
           var d = deltaOf(track, s) - snapGutter();
@@ -225,7 +227,7 @@
             } catch (e) { onScreen = true; }
           } else { onScreen = true; }
 
-          if (track.classList.contains("tiles__track")) {
+          if (glides()) {
             /* the service tiles never come to rest between slides: one slide width every 8s,
                walked frame by frame, so the band glides instead of stepping. Hover, a drag or
                an arrow click holds it, and it picks the glide up again when the reader lets go. */

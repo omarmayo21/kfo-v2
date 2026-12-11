@@ -942,7 +942,7 @@ html[dir="rtl"] .nextproj:hover .nextproj__arrow { transform: translateX(-4px); 
 .ent-ready [data-ent="sectors"] .slide--sector { opacity: 0; transform: translateY(26px); }
 .ent-ready [data-ent="sectors"] .slide__frame img { transform: scale(1.08); transition: transform 1.4s cubic-bezier(.22, .8, .2, 1); }
 .ent-ready [data-ent="sectors"].in .slide--sector { opacity: 1; transform: none; }
-.ent-ready [data-ent="sectors"].in .slide__frame img { transform: none; }
+.ent-ready [data-ent="sectors"].in .slide__frame img { transform: none; transition: transform 1.4s cubic-bezier(.22, .8, .2, 1), filter .6s ease; }
 .ent-ready [data-ent="sectors"].in .slide--sector:nth-child(2) { transition-delay: .1s; }
 .ent-ready [data-ent="sectors"].in .slide--sector:nth-child(3) { transition-delay: .18s; }
 .ent-ready [data-ent="sectors"].in .slide--sector:nth-child(4) { transition-delay: .26s; }
@@ -1079,27 +1079,27 @@ html[dir="rtl"] .nextproj:hover .nextproj__arrow { transform: translateX(-4px); 
 
 
 /* ---------------------------------------------------------------- service tiles: arrows and hover motion */
-.tiles__arrows {
+.arrows {
   display: inline-flex; align-items: stretch; gap: 0;
   border: 1px solid var(--line); border-radius: 999px; overflow: hidden;
 }
-.tiles__arrows .tbtn {
+.arrows .tbtn {
   width: 54px; height: 44px; display: grid; place-items: center;
   border: 0; border-radius: 0; background: transparent;
   transition: background .35s ease, opacity .35s ease;
 }
-.tiles__arrows .tbtn + .tbtn { border-inline-start: 1px solid var(--line); }
-.tiles__arrows .tbtn img {
+.arrows .tbtn + .tbtn { border-inline-start: 1px solid var(--line); }
+.arrows .tbtn img {
   width: 18px; height: 18px; opacity: .7;
   transition: opacity .35s ease, transform .35s cubic-bezier(.22, .8, .2, 1);
 }
-.tiles__arrows .tbtn:hover { background: rgba(13, 26, 43, .055); }
-.tiles__arrows .tbtn:hover img { opacity: 1; }
-.tiles__arrows .tbtn:active img { transform: scale(.88); }
-.tiles__arrows .tbtn:disabled { opacity: .3; }
+.arrows .tbtn:hover { background: rgba(13, 26, 43, .055); }
+.arrows .tbtn:hover img { opacity: 1; }
+.arrows .tbtn:active img { transform: scale(.88); }
+.arrows .tbtn:disabled { opacity: .3; }
 /* the slides run right to left in Arabic, so both chevrons turn round with the page */
-[dir="rtl"] .tiles__arrows .tbtn img { transform: scaleX(-1); }
-[dir="rtl"] .tiles__arrows .tbtn:active img { transform: scaleX(-1) scale(.88); }
+[dir="rtl"] .arrows .tbtn img { transform: scaleX(-1); }
+[dir="rtl"] .arrows .tbtn:active img { transform: scaleX(-1) scale(.88); }
 
 /* the photograph softens under the panel instead of sitting sharp behind it */
 .tslide__img { transition: transform 1.1s cubic-bezier(.22, .8, .2, 1), filter .55s ease; }
@@ -1109,4 +1109,27 @@ html[dir="rtl"] .nextproj:hover .nextproj__arrow { transform: translateX(-4px); 
 }
 @media (prefers-reduced-motion: reduce) {
   .tpanel, .tslide__img, .tslide__body { transition: none; }
+}
+
+/* ---------------------------------------------------------------- sectors band: the same arrows, the same motion */
+/* the pill sits under the band at the same inline edge as the tiles arrows */
+.car__ctrl { display: flex; justify-content: flex-end; margin-block-start: clamp(16px, 1.6vw, 24px); }
+.sectors .car__btn { display: none; }
+/* the label lives under the photograph here, so no panel covers it: the old hover hid it,
+   and it now stays and answers the hover instead */
+.sectors .slide:hover .slide__body, .sectors .slide:focus-visible .slide__body { display: grid; }
+.sectors .slide__body > * { transition: opacity .5s ease, color .5s ease, transform .7s cubic-bezier(.22, .8, .2, 1); }
+.sectors .slide:hover .slide__title, .sectors .slide:focus-visible .slide__title { opacity: .72; transform: translateY(2px); }
+/* the count comes up to ink as the photograph steps back, so the label answers the hover instead of fading out */
+.sectors .slide:hover .slide__data, .sectors .slide:focus-visible .slide__data { color: var(--ink); transform: translateY(1px); }
+/* the photograph blurs exactly as it does on the tiles, and the panel that used to cover it stays out of the way */
+.sectors .slide:hover .rv, .sectors .slide:focus-visible .rv { opacity: 0; visibility: hidden; }
+.sectors .slide__frame img { transition: transform .9s cubic-bezier(.22, .8, .2, 1), filter .6s ease; }
+.sectors .slide:hover .slide__frame img, .sectors .slide:focus-visible .slide__frame img {
+  filter: blur(4px) brightness(.7) saturate(.95);
+  transform: scale(1.05);
+}
+@media (prefers-reduced-motion: reduce) {
+  .sectors .slide__frame img, .sectors .slide__body > * { transition: none; }
+  .sectors .slide:hover .slide__frame img { transform: none; }
 }
