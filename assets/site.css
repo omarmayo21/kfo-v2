@@ -1020,3 +1020,54 @@ html[dir="rtl"] .nextproj:hover .nextproj__arrow { transform: translateX(-4px); 
 .tslide__body, .slide__body { transition: opacity .22s ease; }
 .rv { background: #0a121e !important; }
 
+
+
+/* ---------------------------------------------------------------- service tiles: hover detail panel
+   the photograph stays; a dark detail panel comes in beside it on the inline-end half, with a thin
+   accent bar, the service name, one paragraph of his own copy and an underlined Learn More link.
+   Palette is his: ink panel, cream type, steel accent (the reference's orange is not used). */
+.tpanel {
+  position: absolute; z-index: 4;
+  inset-block: 0; inset-inline-end: 0; width: 54%;
+  display: flex; align-items: center;
+  padding: clamp(20px, 2.2vw, 32px);
+  background: #0a121e;
+  color: var(--cream);
+  opacity: 0; visibility: hidden; transform: translateX(16px);
+  transition: opacity .3s cubic-bezier(.22, .8, .2, 1),
+              transform .3s cubic-bezier(.22, .8, .2, 1),
+              visibility .3s linear;
+}
+[dir="rtl"] .tpanel { transform: translateX(-16px); }
+.tpanel__txt {
+  display: grid; gap: clamp(8px, .9vw, 12px); align-content: center;
+  border-inline-start: 3px solid var(--steel);
+  padding-inline-start: clamp(14px, 1.4vw, 20px);
+  min-width: 0;
+}
+.tpanel__t {
+  font-family: var(--sans); font-weight: 600;
+  font-size: clamp(18px, 1.65vw, 24px); line-height: 1.14; letter-spacing: -.01em;
+  color: var(--cream);
+}
+.tpanel__p { font-size: clamp(12.5px, .98vw, 14px); line-height: 1.55; color: rgba(242, 239, 232, .8); }
+.tpanel__cta {
+  justify-self: start; margin-block-start: 2px;
+  font-size: clamp(11.5px, .86vw, 12.5px); letter-spacing: .04em; color: var(--cream);
+  text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px;
+  text-decoration-color: rgba(242, 239, 232, .55);
+}
+.tslide:hover .tpanel, .tslide:focus-visible .tpanel { opacity: 1; visibility: visible; transform: none; }
+
+/* the photograph's own label and lead fade out as the panel opens, so the name is said once.
+   the shared rule hides the body outright; on the tiles it stays in place and fades instead. */
+.tslide__body { transition: opacity .26s ease; }
+.tslide:hover .tslide__body, .tslide:focus-visible .tslide__body { display: grid; opacity: 0; }
+
+/* no hover to open it: the panel never covers the photograph on touch, and a narrow tile would
+   leave the paragraph a few characters wide, so below 1024 it opens over the whole frame instead */
+@media (hover: none) and (pointer: coarse) { .tpanel { display: none; } }
+@media (max-width: 1024px) { .tpanel { width: 100%; } }
+@media (prefers-reduced-motion: reduce) {
+  .tpanel { transition: none; transform: none; }
+}

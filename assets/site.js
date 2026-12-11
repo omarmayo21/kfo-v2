@@ -56,8 +56,19 @@
             frag.appendChild(cp);
           }
           track.appendChild(frag);
+          /* the original run opens with the gutter margin on its first child; the clone run needs
+             the same margin on its first child, or at the wrap the tail of the previous run shows
+             in the gutter where the pristine start has empty paper. */
+          var g0 = parseFloat(getComputedStyle(track.children[0]).marginInlineStart) || 0;
+          if (g0 > 0) track.children[origCount].style.marginInlineStart = g0 + "px";
         }
-        var halfOf = function () { return cloned ? track.scrollWidth / 2 : 0; };
+        /* the distance from the first slide of the first run to the first slide of the clone run.
+           Measuring it beats half the scroll width: the gutter margin and the gap at the join are
+           only on one side, and half the scroll width left the wrap a few pixels out. */
+        var halfOf = function () {
+          if (!cloned) return 0;
+          return Math.abs(track.children[origCount].offsetLeft - track.children[0].offsetLeft);
+        };
         var normalise = function () {
           if (!cloned || down || track.__raf) return;
           var h = halfOf();
@@ -69,6 +80,7 @@
           else if (p <= 0) setPos(track, p + h);
         };
 
+        var touched = false;
         var slides = function () { return [].slice.call(track.children); };
         var gap = function () {
           var g = parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap || "0");
@@ -97,8 +109,8 @@
           normalise();
         };
 
-        if (prev) prev.addEventListener("click", function (e) { e.preventDefault(); normalise(); scrollTo(track, posOf(track) - stepWidth()); });
-        if (next) next.addEventListener("click", function (e) { e.preventDefault(); normalise(); scrollTo(track, posOf(track) + stepWidth()); });
+        if (prev) prev.addEventListener("click", function (e) { e.preventDefault(); touched = true; normalise(); scrollTo(track, posOf(track) - stepWidth()); });
+        if (next) next.addEventListener("click", function (e) { e.preventDefault(); touched = true; normalise(); scrollTo(track, posOf(track) + stepWidth()); });
         dotBtns.forEach(function (b, i) {
           b.addEventListener("click", function (e) {
             e.preventDefault();
@@ -111,7 +123,7 @@
 
         /* drag: pointer events where they exist, touch + mouse otherwise */
         var down = false, startX = 0, startLeft = 0, moved = 0;
-        var begin = function (x) { down = true; moved = 0; startX = x; startLeft = posOf(track); track.classList.add("is-dragging"); };
+        var begin = function (x) { touched = true; down = true; moved = 0; startX = x; startLeft = posOf(track); track.classList.add("is-dragging"); };
         var move = function (x) {
           if (!down) return;
           var dx = x - startX;
@@ -163,15 +175,21 @@
           if (h > 20 && posOf(track) < h * 0.9) setPos(track, h);
         };
         window.addEventListener("load", function () { centre(); sync(); });
-        if (cloned) { setPos(track, halfOf()); window.setTimeout(function () { centre(); sync(); }, 900); }
+        if (cloned) {
+          setPos(track, halfOf());
+          /* the first measurement can land before the slides have their final width, so take the
+             seam again once layout has settled — unless the reader has already moved the slider */
+          window.setTimeout(function () { if (!touched) setPos(track, halfOf()); sync(); }, 900);
+        }
         sync();
 
-        /* autoplay: one slide every 5s, only while the block is on screen, never fighting the reader */
+        /* autoplay: one slide every 8s, only while the block is on screen, never fighting the reader */
         var onScreen = false, hovering = false, lastTouch = 0;
         var touch = function () { lastTouch = Date.now(); };
         var tick = function () {
           if (!onScreen || hovering || down) return;
-          if (Date.now() - lastTouch < 5000) return;
+          touched = true;
+          if (Date.now() - lastTouch < 8000) return;
           if (maxOf(track) <= 4) return;
           normalise();
           /* no end to reach: always the next slide, and the clone run makes it continuous */
@@ -182,7 +200,7 @@
             new IntersectionObserver(function (entries) {
               entries.forEach(function (en) { onScreen = en.isIntersecting; });
             }, { threshold: 0.35 }).observe(car);
-            window.setInterval(tick, 5000);
+            window.setInterval(tick, 8000);
           } catch (e) {}
         }
         car.addEventListener("pointerenter", function () { hovering = true; });
