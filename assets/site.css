@@ -1122,8 +1122,16 @@ html[dir="rtl"] .nextproj:hover .nextproj__arrow { transform: translateX(-4px); 
 .sectors .slide:hover .slide__title, .sectors .slide:focus-visible .slide__title { opacity: .72; transform: translateY(2px); }
 /* the count comes up to ink as the photograph steps back, so the label answers the hover instead of fading out */
 .sectors .slide:hover .slide__data, .sectors .slide:focus-visible .slide__data { color: var(--ink); transform: translateY(1px); }
-/* the photograph blurs exactly as it does on the tiles, and the panel that used to cover it stays out of the way */
-.sectors .slide:hover .rv, .sectors .slide:focus-visible .rv { opacity: 0; visibility: hidden; }
+/* the detail panel comes out from the inline-start edge here: the left of the card in English,
+   the right in Arabic, sliding in from that side and clipped by the frame */
+.sectors .tpanel { inset-inline-start: 0; inset-inline-end: auto; transform: translateX(-36px); }
+[dir="rtl"] .sectors .tpanel { transform: translateX(36px); }
+.sectors .slide:hover .tpanel, .sectors .slide:focus-visible .tpanel {
+  opacity: 1; visibility: visible; transform: none;
+  transition: opacity .5s cubic-bezier(.22, .8, .2, 1),
+              transform .62s cubic-bezier(.22, .8, .2, 1),
+              visibility 0s;
+}
 .sectors .slide__frame img { transition: transform .9s cubic-bezier(.22, .8, .2, 1), filter .6s ease; }
 .sectors .slide:hover .slide__frame img, .sectors .slide:focus-visible .slide__frame img {
   filter: blur(4px) brightness(.7) saturate(.95);
