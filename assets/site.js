@@ -126,7 +126,7 @@
         var tick = function () {
           if (!onScreen || hovering || down) return;
           if (Date.now() - lastTouch < 5000) return;
-          if (!overflows()) return;
+          if (maxOf(track) <= 4) return;
           var pos = posOf(track), max = maxOf(track);
           scrollTo(track, pos >= max - 2 ? 0 : pos + stepWidth());
         };
