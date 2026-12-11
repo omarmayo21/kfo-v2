@@ -998,7 +998,8 @@ html.motion-off .ctrack, html.motion-off .marquee__track { animation: none !impo
   color: var(--ink); opacity: .9;
 }
 .sectors__nav .car__btn:hover, .sectors__nav .car__btn:focus-visible {
-  opacity: 1; background-color: rgba(9, 18, 30, .07);
+  opacity: 1; background-color: transparent;
+  background-image: radial-gradient(circle at center, rgba(9, 18, 30, .05) 0%, rgba(9, 18, 30, .03) 45%, rgba(9, 18, 30, 0) 72%);
 }
 .sectors__nav .car__btn:active { transform: scale(.94); }
 .sectors__nav .car__rule { width: 1px; height: 24px; background: currentColor; opacity: .22; color: var(--ink); }
