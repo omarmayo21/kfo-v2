@@ -1,0 +1,86 @@
+/* KFO featured projects band — direction B, built for real: hover a sliver and it takes the lead. */
+
+.abcchip {
+  position: fixed; inset-block-start: 14px; inset-inline-start: 50%; transform: translateX(-50%); z-index: 999;
+  background: var(--cream); color: var(--ink);
+  font: 600 11px/1 var(--sans); letter-spacing: .2em; padding: 9px 13px;
+}
+
+.featured--fb { background: var(--ink); color: var(--cream); padding: 0; position: relative; }
+
+.fb2 { display: flex; gap: 6px; height: clamp(560px, 76vh, 820px); overflow: hidden; }
+.fb2__slide {
+  position: relative; flex: 0 0 auto; width: 0; overflow: hidden; display: block;
+}
+.fb2__img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%;
+  transform: scale(1.001);
+  transition: transform 1.5s cubic-bezier(.2, .8, .2, 1);
+}
+.fb2__shade { position: absolute; inset: 0; background: rgba(9, 18, 30, .58); transition: opacity .6s ease; }
+.fb2__slide.is-main .fb2__shade { opacity: 0; }
+.fb2__scrim {
+  position: absolute; inset: 0; opacity: 0; transition: opacity .6s ease;
+  background:
+    linear-gradient(to top, rgba(9, 18, 30, .94) 0%, rgba(9, 18, 30, .74) 22%, rgba(9, 18, 30, .34) 44%, rgba(9, 18, 30, 0) 68%),
+    linear-gradient(to bottom, rgba(9, 18, 30, .74), rgba(9, 18, 30, .28) 12%, rgba(9, 18, 30, 0) 24%);
+}
+.fb2__slide.is-main .fb2__scrim { opacity: 1; }
+.fb2__slide.is-main:hover .fb2__img { transform: scale(1.018); }
+
+.fb2__hit { position: absolute; inset: 0; z-index: 2; }
+
+.fb2__meta {
+  position: absolute; z-index: 4; pointer-events: none;
+  inset-inline-start: clamp(24px, 3.4vw, 56px); inset-block-end: clamp(28px, 3.4vw, 52px);
+  max-width: min(56ch, 62%);
+  opacity: 0; transform: translateY(12px);
+  transition: opacity .45s ease, transform .6s cubic-bezier(.2, .8, .2, 1);
+}
+.fb2__slide.is-main .fb2__meta { opacity: 1; transform: none; transition-delay: .16s; }
+.fb2__idx { display: block; font-size: 11.5px; letter-spacing: .12em; color: rgba(242, 239, 232, .62); margin-block-end: 14px; }
+.fb2__name { display: block; font-family: var(--serif); font-weight: 500; font-size: clamp(26px, 3.2vw, 50px); line-height: 1.03; letter-spacing: -.03em; }
+.fb2__sub { display: block; margin-block-start: 13px; font-size: 11px; letter-spacing: .15em; text-transform: uppercase; color: rgba(242, 239, 232, .8); }
+.fb2__row { display: block; margin-block-start: 6px; font-size: 11px; letter-spacing: .15em; text-transform: uppercase; color: rgba(242, 239, 232, .58); }
+.fb2__row b { font-weight: 400; color: rgba(242, 239, 232, .82); }
+.fb2__ctrl { display: flex; align-items: center; gap: 10px; margin-block-start: 22px; }
+.fb2__btn {
+  width: 42px; height: 42px; padding: 0; display: grid; place-items: center; cursor: pointer;
+  border: 1px solid rgba(242, 239, 232, .5); background: rgba(9, 18, 30, .25); color: var(--cream);
+  pointer-events: auto; transition: background .3s ease, border-color .3s ease;
+}
+.fb2__btn:hover { background: rgba(242, 239, 232, .14); border-color: var(--cream); }
+.fb2__btn .ico { width: 18px; height: 18px; }
+html[dir="rtl"] .fb2__ctrl .ico, body.lang-ar .fb2__ctrl .ico { transform: scaleX(-1); }
+body.lang-ar .fb2__sub, body.lang-ar .fb2__row, html[dir="rtl"] .fb2__sub, html[dir="rtl"] .fb2__row {
+  letter-spacing: 0; text-transform: none; font-size: 12px;
+}
+body.lang-ar .fb2__name, html[dir="rtl"] .fb2__name { letter-spacing: 0; line-height: 1.14; }
+
+.fb2__peekcap {
+  display: none;
+  position: absolute; inset-inline: 0; inset-block-end: 0; z-index: 3;
+  padding: 20px 16px; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; line-height: 1.45;
+  color: var(--cream); background: linear-gradient(to top, rgba(9, 18, 30, .9), rgba(9, 18, 30, 0));
+  opacity: 0; transition: opacity .4s ease;
+}
+.fb2__slide.is-peek:hover .fb2__peekcap { opacity: 1; }
+body.lang-ar .fb2__peekcap, html[dir="rtl"] .fb2__peekcap { letter-spacing: 0; text-transform: none; font-size: 11.5px; }
+
+.fb2__top {
+  position: absolute; inset-block-start: 0; inset-inline: 0; z-index: 6;
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  padding: clamp(24px, 2.6vw, 40px) clamp(24px, 3.4vw, 56px);
+  pointer-events: none;
+}
+.fb2__kicker { font-size: 11.5px; letter-spacing: .16em; text-transform: uppercase; color: rgba(242, 239, 232, .9); }
+.fb2__more {
+  pointer-events: auto; display: inline-flex; align-items: center; gap: 10px; text-decoration: none;
+  font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--cream);
+  padding-block-end: 5px; border-block-end: 1px solid rgba(242, 239, 232, .42);
+}
+.fb2__more .ico { width: 15px; height: 15px; }
+html[dir="rtl"] .fb2__more .ico, body.lang-ar .fb2__more .ico { transform: scaleX(-1); }
+body.lang-ar .fb2__kicker, html[dir="rtl"] .fb2__kicker, body.lang-ar .fb2__more, html[dir="rtl"] .fb2__more {
+  letter-spacing: 0; text-transform: none; font-size: 12.5px;
+}
