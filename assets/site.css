@@ -876,7 +876,7 @@ html[dir="rtl"] .nextproj:hover .nextproj__arrow { transform: translateX(-4px); 
 
 
 /* ---------------------------------------------------------------- clients band (carried over) */
-.cband { position: relative; overflow: hidden; padding-block: clamp(10px, 1.4vw, 18px); }
+.cband { position: relative; overflow: hidden; padding-block: clamp(10px, 1.4vw, 18px) clamp(46px, 5.6vw, 84px); }
 .cband__fade { position: absolute; inset-block: 0; width: clamp(40px, 9vw, 130px); z-index: 3; pointer-events: none; }
 .cband__fade--start { inset-inline-start: 0; background: linear-gradient(to right, var(--paper) 18%, rgba(0,0,0,0)); }
 .cband__fade--end { inset-inline-end: 0; background: linear-gradient(to left, var(--paper) 18%, rgba(0,0,0,0)); }
@@ -922,7 +922,7 @@ html[dir="rtl"] .ctrack--b { animation-direction: normal; }
 /* the closing block and the footer are one dark mass: no cream band between them */
 .foot { margin-block-start: 0; padding-block: clamp(40px, 4.6vw, 64px) 22px; border-block-start: 1px solid rgba(242, 239, 232, .14); }
 .foot__grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, .9fr) minmax(0, .62fr) minmax(0, 1fr); gap: clamp(22px, 3.2vw, 46px); align-items: start; }
-.foot__brand img { width: auto; height: 30px; max-width: 100%; }
+.foot__brand img { width: clamp(88px, 7vw, 104px); height: auto; max-width: 100%; }
 .foot__brand p { margin-block-start: 14px; max-width: 30ch; font-size: 13px; line-height: 1.6; }
 .foot h3 { margin-block-end: 14px; }
 .foot__list { gap: 8px; font-size: 13.5px; }
@@ -985,3 +985,20 @@ html.motion-off .ctrack, html.motion-off .marquee__track { animation: none !impo
 .close__side > div:last-child { border-block-end-color: rgba(242, 239, 232, .16); }
 .foot { border-block-start: 1px solid rgba(242, 239, 232, .16); }
 @media (max-width: 900px) { .close__grid { grid-template-columns: 1fr; } }
+
+
+/* sectors: the chevron pair sits below the track, aligned to the content edge */
+.sectors__nav {
+  display: flex; align-items: center; justify-content: flex-end; gap: 4px;
+  width: min(var(--max), 100% - var(--gut) * 2); margin-inline: auto;
+  margin-block-start: clamp(16px, 1.9vw, 26px);
+}
+.sectors__nav .car__btn {
+  position: static; transform: none; width: 56px; height: 56px;
+  color: var(--ink); opacity: .9;
+}
+.sectors__nav .car__btn:hover, .sectors__nav .car__btn:focus-visible {
+  opacity: 1; background-color: rgba(9, 18, 30, .07);
+}
+.sectors__nav .car__btn:active { transform: scale(.94); }
+.sectors__nav .car__rule { width: 1px; height: 24px; background: currentColor; opacity: .22; color: var(--ink); }
