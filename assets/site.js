@@ -81,6 +81,21 @@
         };
 
         var touched = false;
+        /* the tiles band glides, so the pointer can land on a card that sits half past the gutter.
+           on entering the band, ease it to the nearest card and leave it there while the reader is
+           inside; the glide resumes when the pointer leaves. */
+        var snapGutter = function () {
+          return parseFloat(getComputedStyle(track.children[0]).marginInlineStart) || 0;
+        };
+        var snapNearest = function () {
+          if (!cloned || down || !track.classList.contains("tiles__track")) return;
+          var s = slides()[nearest()];
+          if (!s) return;
+          var d = deltaOf(track, s) - snapGutter();
+          if (Math.abs(d) < 3) return;
+          normalise();
+          scrollTo(track, posOf(track) + d);
+        };
         var slides = function () { return [].slice.call(track.children); };
         var gap = function () {
           var g = parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap || "0");
@@ -227,8 +242,8 @@
             window.setInterval(tick, 8000);
           }
         }
-        car.addEventListener("pointerenter", function () { hovering = true; });
-        track.addEventListener("pointerenter", function () { hovering = true; });
+        car.addEventListener("pointerenter", function () { hovering = true; snapNearest(); });
+        track.addEventListener("pointerenter", function () { hovering = true; snapNearest(); });
         track.addEventListener("pointerleave", function () { hovering = false; });
         car.addEventListener("pointerleave", function () { hovering = false; });
         car.addEventListener("focusin", function () { hovering = true; });
