@@ -119,6 +119,35 @@
         window.addEventListener("resize", sync);
         window.addEventListener("load", sync);
         sync();
+
+        /* autoplay: one slide every 5s, only while the block is on screen, never fighting the reader */
+        var onScreen = false, hovering = false, lastTouch = 0;
+        var touch = function () { lastTouch = Date.now(); };
+        var tick = function () {
+          if (!onScreen || hovering || down) return;
+          if (Date.now() - lastTouch < 5000) return;
+          if (!overflows()) return;
+          var pos = posOf(track), max = maxOf(track);
+          scrollTo(track, pos >= max - 2 ? 0 : pos + stepWidth());
+        };
+        if (!reduce && window.IntersectionObserver) {
+          try {
+            new IntersectionObserver(function (entries) {
+              entries.forEach(function (en) { onScreen = en.isIntersecting; });
+            }, { threshold: 0.35 }).observe(car);
+            window.setInterval(tick, 5000);
+          } catch (e) {}
+        }
+        car.addEventListener("pointerenter", function () { hovering = true; });
+        car.addEventListener("pointerleave", function () { hovering = false; });
+        car.addEventListener("focusin", function () { hovering = true; });
+        car.addEventListener("focusout", function () { hovering = false; });
+        if (prev) prev.addEventListener("click", touch);
+        if (next) next.addEventListener("click", touch);
+        dotBtns.forEach(function (b) { b.addEventListener("click", touch); });
+        track.addEventListener("pointerdown", touch);
+        track.addEventListener("pointerup", touch);
+        document.addEventListener("visibilitychange", function () { hovering = document.hidden; });
       } catch (err) { /* one broken slider must never stop the rest of the page */ }
     });
   })();
