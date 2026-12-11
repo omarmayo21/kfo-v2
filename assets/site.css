@@ -1016,7 +1016,7 @@ html[dir="rtl"] .nextproj:hover .nextproj__arrow { transform: translateX(-4px); 
 
 .tslide:hover .tslide__body,
 .tslide:focus-visible .tslide__body,
-.slide:hover .slide__body { opacity: 0; }
+.slide:hover .slide__body { display: none; }
 .tslide__body, .slide__body { transition: opacity .22s ease; }
 .rv { background: #0a121e !important; }
 

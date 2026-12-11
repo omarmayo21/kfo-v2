@@ -42,6 +42,33 @@
         var dots = car.querySelector("[data-car-dots]");
         var dotBtns = dots ? [].slice.call(dots.querySelectorAll("button")) : [];
 
+        /* seamless loop: the slides are cloned once so the track is two identical runs.
+           Every position has a twin half a track away, which makes the wrap invisible in
+           both directions — no snapping back to a start, and the arrows never dead-end. */
+        var origCount = track.children.length;
+        var cloned = origCount > 1;
+        if (cloned) {
+          var frag = document.createDocumentFragment();
+          for (var ci = 0; ci < origCount; ci++) {
+            var cp = track.children[ci].cloneNode(true);
+            cp.setAttribute("aria-hidden", "true");
+            [].slice.call(cp.querySelectorAll("a, button")).forEach(function (el) { el.tabIndex = -1; });
+            frag.appendChild(cp);
+          }
+          track.appendChild(frag);
+        }
+        var halfOf = function () { return cloned ? track.scrollWidth / 2 : 0; };
+        var normalise = function () {
+          if (!cloned || down || track.__raf) return;
+          var h = halfOf();
+          if (h < 20) return;
+          var p = posOf(track);
+          /* rebase forward as soon as the second run is reached, and backward only at the
+             hard edge, so the two thresholds can never chase each other */
+          if (p > h) setPos(track, p - h);
+          else if (p <= 0) setPos(track, p + h);
+        };
+
         var slides = function () { return [].slice.call(track.children); };
         var gap = function () {
           var g = parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap || "0");
@@ -60,20 +87,22 @@
           return best;
         };
         var sync = function () {
-          var max = maxOf(track), pos = posOf(track), over = max > 4;
-          if (prev) { prev.style.display = over ? "" : "none"; prev.disabled = !over || pos <= 2; }
-          if (next) { next.style.display = over ? "" : "none"; next.disabled = !over || pos >= max - 2; }
+          var over = maxOf(track) > 4;
+          if (prev) { prev.style.display = over ? "" : "none"; prev.disabled = !over; }
+          if (next) { next.style.display = over ? "" : "none"; next.disabled = !over; }
           if (dotBtns.length) {
-            var k = nearest();
+            var k = nearest() % (origCount || 1);
             dotBtns.forEach(function (b, i) { b.classList.toggle("is-on", i === k); });
           }
+          normalise();
         };
 
-        if (prev) prev.addEventListener("click", function (e) { e.preventDefault(); scrollTo(track, posOf(track) - stepWidth()); });
-        if (next) next.addEventListener("click", function (e) { e.preventDefault(); scrollTo(track, posOf(track) + stepWidth()); });
+        if (prev) prev.addEventListener("click", function (e) { e.preventDefault(); normalise(); scrollTo(track, posOf(track) - stepWidth()); });
+        if (next) next.addEventListener("click", function (e) { e.preventDefault(); normalise(); scrollTo(track, posOf(track) + stepWidth()); });
         dotBtns.forEach(function (b, i) {
           b.addEventListener("click", function (e) {
             e.preventDefault();
+            normalise();
             var s = slides()[i];
             if (!s) return;
             scrollTo(track, posOf(track) + deltaOf(track, s));
@@ -87,13 +116,24 @@
           if (!down) return;
           var dx = x - startX;
           moved = Math.max(moved, Math.abs(dx));
-          if (moved > 3) setPos(track, startLeft - dx);
+          if (moved <= 3) return;
+          var target = startLeft - dx;
+          var h = halfOf();
+          if (cloned && h > 20) {
+            /* rebase the drag by one run whenever it runs past either edge: the content
+               under the finger is identical, so the hand-off is invisible and dragging
+               keeps working in both directions without a wall */
+            if (target < 0) { startLeft += h; startX = x; setPos(track, startLeft); return; }
+            if (target > 2 * h - 1) { startLeft -= h; startX = x; setPos(track, startLeft); return; }
+          }
+          setPos(track, target);
         };
         var end = function () {
           if (!down) return;
           down = false;
           track.classList.remove("is-dragging");
           if (moved < 6) return;
+          normalise();
           var s = slides()[nearest()];
           if (!s) return;
           scrollTo(track, posOf(track) + deltaOf(track, s));
@@ -117,7 +157,13 @@
 
         track.addEventListener("scroll", sync, { passive: true });
         window.addEventListener("resize", sync);
-        window.addEventListener("load", sync);
+        var centre = function () {
+          if (!cloned) return;
+          var h = halfOf();
+          if (h > 20 && posOf(track) < h * 0.9) setPos(track, h);
+        };
+        window.addEventListener("load", function () { centre(); sync(); });
+        if (cloned) { setPos(track, halfOf()); window.setTimeout(function () { centre(); sync(); }, 900); }
         sync();
 
         /* autoplay: one slide every 5s, only while the block is on screen, never fighting the reader */
@@ -127,8 +173,9 @@
           if (!onScreen || hovering || down) return;
           if (Date.now() - lastTouch < 5000) return;
           if (maxOf(track) <= 4) return;
-          var pos = posOf(track), max = maxOf(track);
-          scrollTo(track, pos >= max - 2 ? 0 : pos + stepWidth());
+          normalise();
+          /* no end to reach: always the next slide, and the clone run makes it continuous */
+          scrollTo(track, posOf(track) + stepWidth());
         };
         if (!reduce && window.IntersectionObserver) {
           try {
