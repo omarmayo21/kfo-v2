@@ -485,11 +485,11 @@ body.lang-ar .editorial__meta { letter-spacing: 0; font-variant-caps: normal; fo
   margin-block-end: calc(var(--ink-h) * var(--k, 1) / var(--fh, 1) * var(--fb, 0));
   width: auto; max-width: none; object-fit: contain;
   mix-blend-mode: multiply;
-  filter: grayscale(1) contrast(1.45) brightness(.9);
+  filter: grayscale(1) contrast(1.7) brightness(.82);
   opacity: 1;
   transition: filter .3s ease, opacity .3s ease;
 }
-.marquee__cell:hover img { filter: grayscale(1) contrast(1.45) brightness(.8); }
+.marquee__cell:hover img { filter: grayscale(1) contrast(1.7) brightness(.72); }
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 html[dir="rtl"] .marquee__track { animation-direction: reverse; }
 @media (prefers-reduced-motion: reduce) {
