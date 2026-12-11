@@ -6,9 +6,22 @@
   font: 600 11px/1 var(--sans); letter-spacing: .2em; padding: 9px 13px;
 }
 
+/* the section header: heading, a hairline running out to the edge, the link at its end */
+.fb2__head { padding-block: clamp(60px, 6.6vw, 108px) clamp(24px, 2.6vw, 38px); }
+.fb2__headrow { display: flex; align-items: baseline; gap: clamp(16px, 2vw, 30px); }
+.fb2__headtitle { flex: 0 0 auto; max-width: 22ch; }
+.fb2__rule { flex: 1 1 auto; height: 1px; background: var(--line); transform: translateY(-.22em); }
+.fb2__head .fb2__more { color: var(--ink); border-block-end-color: transparent; padding-block-end: 0; }
+.fb2__head .fb2__more:hover { border-block-end-color: var(--ink); }
+body.lang-ar .fb2__headtitle, html[dir="rtl"] .fb2__headtitle { letter-spacing: 0; line-height: 1.14; }
+@media (max-width: 760px) {
+  .fb2__headrow { gap: 14px; }
+  .fb2__rule { min-width: 36px; }
+}
+
 .featured--fb { background: var(--ink); color: var(--cream); padding: 0; position: relative; }
 
-.fb2 { display: flex; gap: 6px; height: clamp(560px, 76vh, 820px); overflow: hidden; }
+.fb2 { display: flex; gap: 6px; height: clamp(470px, 64vh, 680px); overflow: hidden; }
 .fb2__slide {
   position: relative; flex: 0 0 auto; width: 0; overflow: hidden; display: block;
 }
@@ -32,7 +45,7 @@
 
 .fb2__meta {
   position: absolute; z-index: 4; pointer-events: none;
-  inset-inline-start: clamp(24px, 3.4vw, 56px); inset-block-end: clamp(28px, 3.4vw, 52px);
+  inset-inline-start: clamp(22px, 2.9vw, 46px); inset-block-end: clamp(24px, 2.8vw, 42px);
   max-width: min(56ch, 62%);
   opacity: 0; transform: translateY(12px);
   transition: opacity .45s ease, transform .6s cubic-bezier(.2, .8, .2, 1);
@@ -40,20 +53,20 @@
 .fb2__slide.is-main .fb2__meta { opacity: 1; transform: none; transition-delay: .16s; }
 /* RTL: the meta block moves to the right, where every render carries the KFO corner
    mark, so it lifts clear of the mark instead of sitting on top of it */
-html[dir="rtl"] .fb2__meta, body.lang-ar .fb2__meta { inset-block-end: clamp(112px, 8.4vw, 136px); }
-.fb2__idx { display: block; font-size: 11.5px; letter-spacing: .12em; color: rgba(242, 239, 232, .62); margin-block-end: 14px; }
-.fb2__name { display: block; font-family: var(--serif); font-weight: 500; font-size: clamp(26px, 3.2vw, 50px); line-height: 1.03; letter-spacing: -.03em; }
-.fb2__sub { display: block; margin-block-start: 13px; font-size: 11px; letter-spacing: .15em; text-transform: uppercase; color: rgba(242, 239, 232, .8); }
-.fb2__row { display: block; margin-block-start: 6px; font-size: 11px; letter-spacing: .15em; text-transform: uppercase; color: rgba(242, 239, 232, .58); }
+html[dir="rtl"] .fb2__meta, body.lang-ar .fb2__meta { inset-block-end: clamp(94px, 7vw, 114px); }
+.fb2__idx { display: block; font-size: 10px; letter-spacing: .12em; color: rgba(242, 239, 232, .62); margin-block-end: 11px; }
+.fb2__name { display: block; font-family: var(--serif); font-weight: 500; font-size: clamp(22px, 2.7vw, 42px); line-height: 1.03; letter-spacing: -.03em; }
+.fb2__sub { display: block; margin-block-start: 11px; font-size: 10px; letter-spacing: .15em; text-transform: uppercase; color: rgba(242, 239, 232, .8); }
+.fb2__row { display: block; margin-block-start: 5px; font-size: 10px; letter-spacing: .15em; text-transform: uppercase; color: rgba(242, 239, 232, .58); }
 .fb2__row b { font-weight: 400; color: rgba(242, 239, 232, .82); }
-.fb2__ctrl { display: flex; align-items: center; gap: 10px; margin-block-start: 22px; }
+.fb2__ctrl { display: flex; align-items: center; gap: 8px; margin-block-start: 17px; }
 .fb2__btn {
-  width: 42px; height: 42px; padding: 0; display: grid; place-items: center; cursor: pointer;
+  width: 36px; height: 36px; padding: 0; display: grid; place-items: center; cursor: pointer;
   border: 1px solid rgba(242, 239, 232, .5); background: rgba(9, 18, 30, .25); color: var(--cream);
   pointer-events: auto; transition: background .3s ease, border-color .3s ease;
 }
 .fb2__btn:hover { background: rgba(242, 239, 232, .14); border-color: var(--cream); }
-.fb2__btn .ico { width: 18px; height: 18px; }
+.fb2__btn .ico { width: 16px; height: 16px; }
 html[dir="rtl"] .fb2__ctrl .ico, body.lang-ar .fb2__ctrl .ico { transform: scaleX(-1); }
 body.lang-ar .fb2__sub, body.lang-ar .fb2__row, html[dir="rtl"] .fb2__sub, html[dir="rtl"] .fb2__row {
   letter-spacing: 0; text-transform: none; font-size: 12px;
@@ -72,18 +85,18 @@ body.lang-ar .fb2__peekcap, html[dir="rtl"] .fb2__peekcap { letter-spacing: 0; t
 
 .fb2__top {
   position: absolute; inset-block-start: 0; inset-inline: 0; z-index: 6;
-  display: flex; align-items: center; justify-content: space-between; gap: 24px;
-  padding: clamp(24px, 2.6vw, 40px) clamp(24px, 3.4vw, 56px);
+  display: flex; align-items: center; justify-content: flex-end; gap: 24px;
+  padding: clamp(20px, 2.2vw, 34px) clamp(22px, 2.9vw, 46px);
   pointer-events: none;
 }
-.fb2__kicker { font-size: 11.5px; letter-spacing: .16em; text-transform: uppercase; color: rgba(242, 239, 232, .9); }
+.fb2__kicker { font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: rgba(242, 239, 232, .9); }
 .fb2__more {
   pointer-events: auto; display: inline-flex; align-items: center; gap: 10px; text-decoration: none;
-  font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--cream);
+  font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--cream);
   padding-block-end: 5px; border-block-end: 1px solid rgba(242, 239, 232, .42);
 }
-.fb2__more .ico { width: 15px; height: 15px; }
+.fb2__more .ico { width: 13px; height: 13px; }
 html[dir="rtl"] .fb2__more .ico, body.lang-ar .fb2__more .ico { transform: scaleX(-1); }
 body.lang-ar .fb2__kicker, html[dir="rtl"] .fb2__kicker, body.lang-ar .fb2__more, html[dir="rtl"] .fb2__more {
-  letter-spacing: 0; text-transform: none; font-size: 12.5px;
+  letter-spacing: 0; text-transform: none; font-size: 11.5px;
 }
