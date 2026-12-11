@@ -171,18 +171,18 @@
         var touch = function () { lastTouch = Date.now(); };
         var tick = function () {
           if (!onScreen || hovering || down) return;
-          if (Date.now() - lastTouch < 5000) return;
+          if (Date.now() - lastTouch < 7000) return;
           if (maxOf(track) <= 4) return;
           normalise();
           /* no end to reach: always the next slide, and the clone run makes it continuous */
           scrollTo(track, posOf(track) + stepWidth());
         };
-        if (!reduce && window.IntersectionObserver) {
+        if (window.IntersectionObserver) {
           try {
             new IntersectionObserver(function (entries) {
               entries.forEach(function (en) { onScreen = en.isIntersecting; });
             }, { threshold: 0.35 }).observe(car);
-            window.setInterval(tick, 5000);
+            window.setInterval(tick, 7000);
           } catch (e) {}
         }
         car.addEventListener("pointerenter", function () { hovering = true; });
@@ -276,6 +276,27 @@
     revealables.forEach(function (el) { el.classList.add("in"); });
   }
 
+
+  /* ---------------------------------------------------------- motion toggle */
+  (function () {
+    var btn = document.querySelector("[data-motion]");
+    if (!btn) return;
+    var state = btn.querySelector("[data-motion-state]");
+    var label = { on: state ? state.textContent : "on", off: "off" };
+    var stored = null;
+    try { stored = localStorage.getItem("kfo-motion"); } catch (e) {}
+    var apply = function (off) {
+      document.documentElement.classList.toggle("motion-off", off);
+      btn.setAttribute("aria-pressed", off ? "true" : "false");
+      if (state) state.textContent = off ? label.off : label.on;
+      try { localStorage.setItem("kfo-motion", off ? "off" : "on"); } catch (e) {}
+    };
+    apply(stored === "off");
+    btn.addEventListener("click", function () {
+      apply(!document.documentElement.classList.contains("motion-off"));
+    });
+  })();
+
   /* ---------------------------------------------------------- per-section entrances */
   (function () {
     var ents = [].slice.call(document.querySelectorAll("[data-ent]"));
@@ -305,7 +326,7 @@
         });
       }
     };
-    if ("IntersectionObserver" in window && !reduce) {
+    if ("IntersectionObserver" in window) {
       try {
         var io = new IntersectionObserver(function (entries) {
           entries.forEach(function (en) { if (en.isIntersecting) { fire(en.target); io.unobserve(en.target); } });
