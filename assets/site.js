@@ -49,8 +49,11 @@
         var cloned = origCount > 1;
         if (cloned) {
           var frag = document.createDocumentFragment();
-          for (var ci = 0; ci < origCount; ci++) {
-            var cp = track.children[ci].cloneNode(true);
+          /* two clone runs, not one: with a single run the track ran out of content about half a
+             step past the seam, so an arrow click clamped at the end and left the band off square.
+             three runs always leave a full step of travel ahead of the seam. */
+          for (var ci = 0; ci < origCount * 2; ci++) {
+            var cp = track.children[ci % origCount].cloneNode(true);
             cp.setAttribute("aria-hidden", "true");
             [].slice.call(cp.querySelectorAll("a, button")).forEach(function (el) { el.tabIndex = -1; });
             frag.appendChild(cp);
@@ -60,7 +63,10 @@
              the same margin on its first child, or at the wrap the tail of the previous run shows
              in the gutter where the pristine start has empty paper. */
           var g0 = parseFloat(getComputedStyle(track.children[0]).marginInlineStart) || 0;
-          if (g0 > 0) track.children[origCount].style.marginInlineStart = g0 + "px";
+          if (g0 > 0) {
+            track.children[origCount].style.marginInlineStart = g0 + "px";
+            if (track.children[origCount * 2]) track.children[origCount * 2].style.marginInlineStart = g0 + "px";
+          }
         }
         /* the distance from the first slide of the first run to the first slide of the clone run.
            Measuring it beats half the scroll width: the gutter margin and the gap at the join are
