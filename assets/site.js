@@ -139,6 +139,8 @@
           } catch (e) {}
         }
         car.addEventListener("pointerenter", function () { hovering = true; });
+        track.addEventListener("pointerenter", function () { hovering = true; });
+        track.addEventListener("pointerleave", function () { hovering = false; });
         car.addEventListener("pointerleave", function () { hovering = false; });
         car.addEventListener("focusin", function () { hovering = true; });
         car.addEventListener("focusout", function () { hovering = false; });
@@ -226,6 +228,47 @@
   } else {
     revealables.forEach(function (el) { el.classList.add("in"); });
   }
+
+  /* ---------------------------------------------------------- per-section entrances */
+  (function () {
+    var ents = [].slice.call(document.querySelectorAll("[data-ent]"));
+    if (!ents.length) return;
+    document.documentElement.classList.add("ent-ready");
+    var easeOut = function (t) { return 1 - Math.pow(1 - t, 3); };
+    var countUp = function (el) {
+      var m = el.textContent.trim().match(/^(\d+)(\D*)$/);
+      if (!m) return;
+      var target = parseInt(m[1], 10), suffix = m[2], t0 = 0;
+      if (!target || target < 2) return;
+      el.textContent = "0" + suffix;
+      var step = function (now) {
+        if (!t0) t0 = now;
+        var p = Math.min(1, (now - t0) / 1150);
+        el.textContent = Math.round(easeOut(p) * target) + suffix;
+        if (p < 1) window.requestAnimationFrame(step);
+      };
+      window.requestAnimationFrame(step);
+    };
+    var fire = function (el) {
+      if (el.classList.contains("in")) return;
+      el.classList.add("in");
+      if (el.getAttribute("data-ent") === "numbers") {
+        [].slice.call(el.querySelectorAll(".numbers__num")).forEach(function (n) {
+          try { countUp(n); } catch (e) {}
+        });
+      }
+    };
+    if ("IntersectionObserver" in window && !reduce) {
+      try {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) { if (en.isIntersecting) { fire(en.target); io.unobserve(en.target); } });
+        }, { rootMargin: "0px 0px -8% 0px", threshold: 0.12 });
+        ents.forEach(function (el) { io.observe(el); });
+      } catch (e) { ents.forEach(fire); }
+    } else {
+      ents.forEach(fire);
+    }
+  })();
 
   /* ---------------------------------------------------------- scroll-driven image scale */
   var zoomers = [].slice.call(document.querySelectorAll("[data-zoom]"));
