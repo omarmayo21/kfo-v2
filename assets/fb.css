@@ -38,6 +38,9 @@
   transition: opacity .45s ease, transform .6s cubic-bezier(.2, .8, .2, 1);
 }
 .fb2__slide.is-main .fb2__meta { opacity: 1; transform: none; transition-delay: .16s; }
+/* RTL: the meta block moves to the right, where every render carries the KFO corner
+   mark, so it lifts clear of the mark instead of sitting on top of it */
+html[dir="rtl"] .fb2__meta, body.lang-ar .fb2__meta { inset-block-end: clamp(112px, 8.4vw, 136px); }
 .fb2__idx { display: block; font-size: 11.5px; letter-spacing: .12em; color: rgba(242, 239, 232, .62); margin-block-end: 14px; }
 .fb2__name { display: block; font-family: var(--serif); font-weight: 500; font-size: clamp(26px, 3.2vw, 50px); line-height: 1.03; letter-spacing: -.03em; }
 .fb2__sub { display: block; margin-block-start: 13px; font-size: 11px; letter-spacing: .15em; text-transform: uppercase; color: rgba(242, 239, 232, .8); }
