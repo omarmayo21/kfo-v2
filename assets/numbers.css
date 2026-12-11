@@ -1,0 +1,52 @@
+/* KFO numbers section — direction 3A, the engraved sheet.
+   Approved as built. The one change from the reviewed build: the small
+   corner index (01-04) is gone. */
+
+.kA { padding-block: calc(var(--sec) * 1.45) var(--sec); }
+.kA__frame {
+  position: relative;
+  width: min(var(--max), 100% - var(--gut) * 2); margin-inline: auto;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, .42);
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.kA__frame::before {
+  content: ""; position: absolute; inset: 7px; border: 1px solid var(--line-soft);
+  pointer-events: none;
+}
+.kA__cell {
+  position: relative;
+  padding: clamp(26px, 3vw, 50px) clamp(24px, 2.8vw, 46px);
+  min-height: clamp(156px, 15.6vw, 232px);
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.kA__cell:nth-child(odd) { border-inline-end: 1px solid var(--line); }
+.kA__cell:nth-child(-n+2) { border-block-end: 1px solid var(--line); }
+.kA__num {
+  display: block; text-align: start; font-family: var(--serif); font-weight: 500;
+  font-size: clamp(54px, 6.5vw, 112px); line-height: .84; letter-spacing: -.045em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.kA__num .fig { font-style: normal; direction: ltr; unicode-bidi: isolate; }
+.kA__num .suf { font-style: normal; font-size: .4em; vertical-align: .76em; letter-spacing: 0; margin-inline-start: .03em; }
+.kA__label {
+  display: block; align-self: flex-start; min-width: 92px;
+  padding-block-start: 10px; border-block-start: 1px solid var(--line);
+  font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--mute);
+}
+
+/* Arabic: the small-caps tracking means nothing for Arabic */
+body.lang-ar .kA__label, html[dir="rtl"] .kA__label {
+  letter-spacing: .02em; text-transform: none; font-size: 12px;
+}
+
+@media (max-width: 760px) {
+  .kA { padding-block: calc(var(--sec) * 1.05) var(--sec); }
+  .kA__frame::before { inset: 5px; }
+  .kA__frame { grid-template-columns: minmax(0, 1fr); }
+  .kA__cell { min-height: 118px; padding: 20px 18px; }
+  .kA__cell:nth-child(odd) { border-inline-end: 0; }
+  .kA__cell:nth-child(-n+3) { border-block-end: 1px solid var(--line); }
+  .kA__num { font-size: clamp(44px, 13vw, 64px); }
+  .kA__label { min-width: 64px; }
+}
