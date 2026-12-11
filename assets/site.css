@@ -854,3 +854,17 @@ html[dir="rtl"] .nextproj:hover .nextproj__arrow { transform: translateX(-4px); 
   .nextproj__arrow { width: 44px; height: 44px; inset-block-end: auto; inset-block-start: 18px; }
   .nextproj__title { max-width: none; padding-inline-end: 0; }
 }
+
+/* ---------------------------------------------------------------- corner plates */
+.slide__frame, .gal__frame, .card__frame, .phead__media { position: relative; }
+.plate {
+  position: absolute; z-index: 4; display: grid; place-items: center;
+  background: rgba(255, 255, 255, .93);
+  border-radius: 7px; padding: 7px 11px;
+  box-shadow: 0 2px 12px rgba(9, 18, 30, .16);
+  pointer-events: none;
+}
+.plate img { display: block; height: 18px; width: auto; max-width: 96px; object-fit: contain; }
+.plate--client { inset-block-end: clamp(10px, 1.2vw, 16px); inset-inline-start: clamp(10px, 1.2vw, 16px); }
+.plate--kfo { inset-block-end: clamp(10px, 1.2vw, 16px); inset-inline-end: clamp(10px, 1.2vw, 16px); }
+.plate--kfo img { height: 16px; }
