@@ -195,13 +195,37 @@
           /* no end to reach: always the next slide, and the clone run makes it continuous */
           scrollTo(track, posOf(track) + stepWidth());
         };
-        if (!reduce && window.IntersectionObserver) {
-          try {
-            new IntersectionObserver(function (entries) {
-              entries.forEach(function (en) { onScreen = en.isIntersecting; });
-            }, { threshold: 0.35 }).observe(car);
+        if (!reduce) {
+          if (window.IntersectionObserver) {
+            try {
+              new IntersectionObserver(function (entries) {
+                entries.forEach(function (en) { onScreen = en.isIntersecting; });
+              }, { threshold: 0.35 }).observe(car);
+            } catch (e) { onScreen = true; }
+          } else { onScreen = true; }
+
+          if (track.classList.contains("tiles__track")) {
+            /* the service tiles never come to rest between slides: one slide width every 8s,
+               walked frame by frame, so the band glides instead of stepping. Hover, a drag or
+               an arrow click holds it, and it picks the glide up again when the reader lets go. */
+            var glideStart = Date.now(), glidePrev = null, glideStep = 0, glideN = 0;
+            var glide = function (ts) {
+              if (glidePrev === null) glidePrev = ts;
+              var dt = Math.min(80, ts - glidePrev);
+              glidePrev = ts;
+              if (onScreen && !hovering && !down && !track.__raf &&
+                  Date.now() - lastTouch > 900 && Date.now() - glideStart > 1100 &&
+                  maxOf(track) > 4) {
+                if (!glideStep || (++glideN % 180) === 0) glideStep = stepWidth();
+                setPos(track, posOf(track) + (glideStep / 8000) * dt);
+                normalise();
+              }
+              requestAnimationFrame(glide);
+            };
+            requestAnimationFrame(glide);
+          } else {
             window.setInterval(tick, 8000);
-          } catch (e) {}
+          }
         }
         car.addEventListener("pointerenter", function () { hovering = true; });
         track.addEventListener("pointerenter", function () { hovering = true; });
